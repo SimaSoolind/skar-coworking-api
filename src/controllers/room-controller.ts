@@ -4,7 +4,7 @@
 
 import type { Request, Response } from "express";
 // Hämtar kopplingen till databasen. ../ "en mapp upp"
-import { pool } from '../database/database-connection.js'
+import { pool } from '../../db/database-connection.js'
 
 import type { Room } from "../schemas/room-schemas.js";
 // GET/rooms: hämtar alla rum från db, export roule-filen har funktionen.

@@ -1,6 +1,6 @@
-// STARTFILEN. Körs först.
-// Skapar Express-appen, kopplar in middleware och routes, och startar servern med app.listen.
-// Flödet: förfrågan → server.ts → middleware → routes → controller → databas → svar
+// BYGGER APPEN. server.ts startar den.
+// Kopplar in middleware och routes.
+// Flödet: förfrågan → middleware → routes → controller → databas → svar
 // fångar alla fel och visar inga detaljer
 import { errorHandler } from './middleware/error-handler.js';
 
@@ -11,8 +11,8 @@ import express from 'express';
 // hämta alla adresser från allRoutes
 import allRoutes from './routes/all-routes.js';
 
-const app = express();
-const port = 3000;
+// export så att server.ts kan starta appen
+export const app = express();
 
 // min middleware
 app.use(helmet());
@@ -23,8 +23,5 @@ app.get('/', (req, res) => {
   res.json({ message: 'servern funkar' });
 });
 app.use(allRoutes);
+// felhanteraren sist, så att den fångar fel från alla routes
 app.use(errorHandler);
-
-app.listen(port, () => {
-  console.log(`servern körs på ${port}`);
-});

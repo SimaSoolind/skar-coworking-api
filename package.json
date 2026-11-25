@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch server.ts",
-    "db:schema": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < database/schema.sql",
-    "db:seed": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < database/seed.sql",
+    "dev": "tsx watch src/server.ts",
+    "db:schema": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/schema.sql",
+    "db:seed": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/seed.sql",
     "typecheck": "tsc --noEmit",
     "audit": "npm audit --audit-level=high",
     "check": "npm run typecheck && npm run audit"
