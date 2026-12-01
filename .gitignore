@@ -1,9 +1,7 @@
-# FILER SOM INTE SKA TILL GITHUB: hemligheter (.env), node_modules och det Prisma genererar.
+# FILER SOM INTE SKA TILL GITHUB: hemligheter (.env) och node_modules.
 node_modules
 .env
 
-/generated/prisma
-/generated
 dist
 *.log
 .DS_Store
