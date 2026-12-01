@@ -1,5 +1,5 @@
 // KOPPLINGEN TILL DATABASEN.
-// Skapar EN Prisma-klient som hela appen använder. Adressen till databasen hämtas från .env.
+// Skapar EN pool (pg) som hela appen använder. Adressen till databasen hämtas från .env.
 // Läser in .env, så att process.env.DATABASE_URL finns
 import 'dotenv/config'
 

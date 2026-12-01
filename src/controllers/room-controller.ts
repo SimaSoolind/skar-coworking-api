@@ -4,9 +4,8 @@
 
 import type { Request, Response } from "express";
 // Hämtar kopplingen till databasen. ../ "en mapp upp"
-import { pool } from '../../db/database-connection.js'
-
-import type { Room } from "../schemas/room-schemas.js";
+import { pool } from '../config/database.js'
+import type { Room } from "../models/room.js";
 // GET/rooms: hämtar alla rum från db, export roule-filen har funktionen.
 export const getRooms = async (req:Request, res: Response) => {
     const rooms = await pool.query('SELECT * FROM rooms ORDER BY id');
