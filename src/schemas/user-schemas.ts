@@ -1,2 +1,7 @@
 // ZOD-REGLER FÖR ANVÄNDARE. (F5)
-// Hur datan ska se ut vid register och login, t.ex. username minst 3 tecken. Alltid .strict().
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+    username: z.string().min(3).max(50),
+    password: z.string().min(8).max(72),
+}).strict();
