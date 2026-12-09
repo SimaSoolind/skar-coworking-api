@@ -15,7 +15,7 @@ import { validateRoom } from '../middleware/validate.js';
 const router = Router();
 
 //get /rooms- visar getRooms
-router.get('/', authMiddleware, getRooms);
+router.get('/', getRooms);
 router.post('/', authMiddleware, adminMiddleware, validateRoom, createRoom);
 router.put('/:id', authMiddleware, adminMiddleware, validateRoom, updateRoom);
 router.delete(

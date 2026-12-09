@@ -44,5 +44,9 @@ export const deleteRoom = async (req: Request, res: Response) => {
   if (!Number.isInteger(roomId)) {
     throw httpError(400, ' Ogiltig id');
   }
+  const rooms = await pool.query('DELETE FROM rooms WHERE id = $1', [roomId]);
+  if(rooms.rowCount === 0){
+    throw httpError(404, ' Rummen finns inte')
+  }
   res.status(204).send();
 };

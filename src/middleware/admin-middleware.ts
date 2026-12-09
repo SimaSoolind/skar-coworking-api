@@ -5,7 +5,7 @@ import { httpError } from "../utils/http-error.js";
 export const adminMiddleware = (req: Request, res: Response, next: NextFunction) => {
     const role: string = res.locals.user.role;
     if (role !== 'Admin') {
-        throw httpError(403, 'Bara admin får har behörigheten');
+        throw httpError(403, 'Bara admin har behörigheten');
     }
     next();
 }
