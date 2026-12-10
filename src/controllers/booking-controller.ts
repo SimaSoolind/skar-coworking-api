@@ -29,3 +29,20 @@ export const createBooking = async (req: Request, res: Response) => {
   const booking: Booking = bookings.rows[0];
   res.status(201).json(booking);
 };
+export const getBookings = async (req: Request, res: Response) => {
+  const userId: number = res.locals.user.id;
+  const role: string = res.locals.user.role;
+  if (role === 'Admin') {
+    const allBookings = await pool.query(
+      'SELECT id, user_id, room_id, start_time, end_time FROM bookings ORDER BY start_time'
+    );
+    const allBookingList: Booking[] = allBookings.rows;
+    return res.json(allBookingList);
+  }
+  const bookings = await pool.query(
+    'SELECT id, user_id, room_id, start_time,end_time FROM bookings WHERE user_id = $1 ORDER BY start_time',
+    [userId]
+  );
+  const bookingList: Booking[] = bookings.rows;
+  res.json(bookingList);
+};
