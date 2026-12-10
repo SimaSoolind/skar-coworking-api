@@ -3,6 +3,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { registerSchema, loginSchema } from '../schemas/user-schemas.js';
 import { roomSchema } from '../schemas/room-schemas.js';
+import { bookingSchema } from '../schemas/booking-schemas.js';
 
 export const validateRegister = (
   req: Request,
@@ -38,6 +39,22 @@ export const validateRoom = (
   const result = roomSchema.safeParse(req.body);
   if (!result.success) {
     return res.status(400).json({ error: 'Ogiltigt data' });
+  }
+  next();
+};
+export const validateBooking = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  const result = bookingSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ error: 'Ogiltig data' });
+  }
+  if (req.body.end_time <= req.body.start_time) {
+    return res
+      .status(400)
+      .json({ error: 'Slut tiden måste vara efter start tiden' });
   }
   next();
 };
