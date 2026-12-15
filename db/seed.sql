@@ -2,18 +2,17 @@
 -- Körs EFTER schema.sql, från VS Code med: npm run db:seed
 -- Ordningen är viktig: users och rooms först, bookings sist.
 
--- Användare
--- password_hash är påhittad nu. Riktiga hashar skapas med bcrypt i F6.
+-- Alla har testlösenordet från README, hashat med bcrypt.
 INSERT INTO users (username, password_hash, role)
 VALUES
-('admin', 'FAKE-HASH-byts-i-F6', 'Admin'),
-('sima', 'FAKE-HASH-byts-i-F6', 'User'),
-('anna', 'FAKE-HASH-byts-i-F6', 'User'),
-('erik', 'FAKE-HASH-byts-i-F6', 'User'),
-('lisa', 'FAKE-HASH-byts-i-F6', 'User'),
-('omar', 'FAKE-HASH-byts-i-F6', 'User'),
-('maria', 'FAKE-HASH-byts-i-F6', 'User'),
-('johan', 'FAKE-HASH-byts-i-F6', 'User');
+('admin', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'Admin'),
+('sima', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('anna', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('erik', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('lisa', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('omar', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('maria', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('johan', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User');
 
 -- Rum (7 st): tre konferensrum och fyra arbetsplatser
 INSERT INTO rooms (name, capacity, type)

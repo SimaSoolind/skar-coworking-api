@@ -1,4 +1,4 @@
-// RITNINGEN FÖR EN ANVÄNDARE. Fälten är samma som kolumnerna i tabellen users. (F4)
+// RITNINGEN FÖR EN ANVÄNDARE. Fälten är samma som kolumnerna i tabellen users.
 
 export type User = {
     id: number;

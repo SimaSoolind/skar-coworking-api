@@ -1,4 +1,4 @@
-// ZOD-REGLER FÖR BOKNINGAR. (F5)
+// ZOD-REGLER FÖR BOKNINGAR.
 // room_id, start_time och end_time. Aldrig user_id: det tas från inloggningen. Alltid .strict().
 import { z } from 'zod';
 

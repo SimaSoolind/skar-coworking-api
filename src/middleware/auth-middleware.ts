@@ -19,7 +19,7 @@ export const authMiddleware = (
     throw httpError(500, 'JWT_SECRET saknas i .env');
   }
   try {
-    res.locals.user = jwt.verify(token, secret);
+       res.locals.user = jwt.verify(token, secret, { algorithms: ['HS256'] });
     next();
   } catch {
     throw httpError(401, 'Du måste logga in');
