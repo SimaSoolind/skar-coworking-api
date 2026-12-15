@@ -41,5 +41,7 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-  }
+  },
+  // Kontrollera bara backend. frontend/ har egna regler.
+  "include": ["src", "tests"]
 }
