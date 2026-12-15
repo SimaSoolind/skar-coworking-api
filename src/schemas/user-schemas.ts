@@ -1,12 +1,30 @@
-// ZOD-REGLER FÖR ANVÄNDARE. (F5)
+// ZOD-REGLER FÖR ANVÄNDARE.
 import { z } from 'zod';
 
-export const registerSchema = z.object({
-    username: z.string().min(3).max(50),
-    password: z.string().min(8).max(72),
-}).strict();
+export const registerSchema = z.strictObject(
+  {
+    username: z
+      .string({ error: 'Användarnamn saknas' })
+      .min(3, { error: 'Användarnamnet måste ha minst 3 tecken' })
+      .max(50, { error: 'Användarnamnet får ha högst 50 tecken' }),
+    password: z
+      .string({ error: 'Lösenord saknas' })
+      .min(8, { error: 'Lösenordet måste ha minst 8 tecken' })
+      .max(72, { error: 'Lösenordet får ha högst 72 tecken' }),
+  },
+  { error: 'Okänt fält skickades' }
+);
 
-export const loginSchema = z.object({
-    username: z.string().min(1).max(50),
-    password: z.string().min(1).max(72),
-}).strict();
+export const loginSchema = z.strictObject(
+  {
+    username: z
+      .string({ error: 'Användarnamn saknas' })
+      .min(1, { error: 'Användarnamn saknas' })
+      .max(50, { error: 'Användarnamnet får ha högst 50 tecken' }),
+    password: z
+      .string({ error: 'Lösenord saknas' })
+      .min(1, { error: 'Lösenord saknas' })
+      .max(72, { error: 'Lösenordet får ha högst 72 tecken' }),
+  },
+  { error: 'Okänt fält skickades' }
+);

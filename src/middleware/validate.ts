@@ -1,5 +1,4 @@
-// KONTROLLERAR DATAN MED ZOD innan controllern körs. (F5)
-// Fel data → svarar 400 och stoppar. Rätt data → next().
+// KONTROLLERAR DATAN MED ZOD innan controllern körs.
 import type { Request, Response, NextFunction } from 'express';
 import { registerSchema, loginSchema } from '../schemas/user-schemas.js';
 import { roomSchema } from '../schemas/room-schemas.js';
@@ -11,10 +10,10 @@ export const validateRegister = (
   next: NextFunction
 ) => {
   // kolla datan mot reglerna
-  const result = registerSchema.safeParse(req.body);
-  // fel data: svara 400
+  const result = registerSchema.safeParse(req.body ?? {});
   if (!result.success) {
-    return res.status(400).json({ error: 'Ogiltig data' });
+    const firstError = result.error.issues[0]?.message ?? 'Ogiltig data';
+    return res.status(400).json({ error: firstError });
   }
   next();
 };
@@ -23,11 +22,10 @@ export const validateLogin = (
   res: Response,
   next: NextFunction
 ) => {
-  // kolla datan mot reglerna
-  const result = loginSchema.safeParse(req.body);
-  // fel data: svara 400
+  const result = loginSchema.safeParse(req.body ?? {});
   if (!result.success) {
-    return res.status(400).json({ error: 'Ogiltig data' });
+    const firstError = result.error.issues[0]?.message ?? 'Ogiltig data';
+    return res.status(400).json({ error: firstError });
   }
   next();
 };
@@ -36,9 +34,10 @@ export const validateRoom = (
   res: Response,
   next: NextFunction
 ) => {
-  const result = roomSchema.safeParse(req.body);
+  const result = roomSchema.safeParse(req.body ?? {});
   if (!result.success) {
-    return res.status(400).json({ error: 'Ogiltigt data' });
+    const firstError = result.error.issues[0]?.message ?? 'Ogiltig data';
+    return res.status(400).json({ error: firstError });
   }
   next();
 };
@@ -47,14 +46,17 @@ export const validateBooking = (
   res: Response,
   next: NextFunction
 ) => {
-  const result = bookingSchema.safeParse(req.body);
+  const result = bookingSchema.safeParse(req.body ?? {});
   if (!result.success) {
-    return res.status(400).json({ error: 'Ogiltig data' });
+    const firstError = result.error.issues[0]?.message ?? 'Ogiltig data';
+    return res.status(400).json({ error: firstError });
   }
-  if (req.body.end_time <= req.body.start_time) {
+  const startTime = new Date(result.data.start_time);
+  const endTime = new Date(result.data.end_time);
+  if (endTime <= startTime) {
     return res
       .status(400)
-      .json({ error: 'Slut tiden måste vara efter start tiden' });
+      .json({ error: 'Sluttiden måste vara efter starttiden' });
   }
   next();
 };

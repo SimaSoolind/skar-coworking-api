@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "dev": "tsx watch src/server.ts",
     "db:schema": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/schema.sql",
     "db:seed": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/seed.sql",
@@ -31,8 +31,11 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

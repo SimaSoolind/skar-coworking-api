@@ -1,18 +1,15 @@
-// FÅNGAR ALLA FEL på ett ställe. (SAL:F5)
-// Skickar ett enkelt felmeddelande till klienten och loggar detaljerna i terminalen.
-
+// FÅNGAR ALLA FEL på ett ställe.
 import type { Request, Response, NextFunction } from "express";
 
-//Fångar alla fel, 4 parametrar= express vet att det är felhanterare
-export const errorHandler = (error: Error & { status?: number }, req: Request, res: Response, next: NextFunction) =>{
-    // visa hela felet i terminalen
-    console.error('Fel:', error.message);
+export const errorHandler = (error: Error & { status?: number; type?: string }, req: Request, res: Response, next: NextFunction) =>{
     const status = error.status ?? 500;
     let message = error.message;
+    if ( error.type === 'entity.parse.failed'){
+        message = 'Ogiltig JSON'
+        }
     if (status === 500) {
         message = 'Något gick fel';
     }
-
-    // skicka ett enkelt svar till användaren
+    console.error('Fel:', status, message);
     res.status (status ).json({error: message });
 }
