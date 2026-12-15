@@ -29,6 +29,7 @@ export const createBooking = async (req: Request, res: Response) => {
   const booking: Booking = bookings.rows[0];
   res.status(201).json(booking);
 };
+
 export const getBookings = async (req: Request, res: Response) => {
   const userId: number = res.locals.user.id;
   const role: string = res.locals.user.role;
@@ -88,4 +89,28 @@ export const updateBooking = async (req: Request, res: Response) => {
   );
   const booking: Booking = bookings.rows[0];
   res.json(booking);
+};
+
+export const deleteBooking = async (req: Request, res: Response) => {
+  const bookingId = Number(req.params.id);
+  if (!Number.isInteger(bookingId)) {
+    throw httpError(400, 'Ogiltig id');
+  }
+  const existing = await pool.query(
+    'SELECT user_id FROM bookings WHERE id = $1',
+    [bookingId]
+  );
+  if (existing.rowCount === 0) {
+    throw httpError(404, 'Bookingen finns inte');
+  }
+  const userId: number = res.locals.user.id;
+  const role: string = res.locals.user.role;
+  const ownerId: number = existing.rows[0].user_id;
+  const isOwner = ownerId === userId;
+  const isAdmin = role === 'Admin';
+  if (!isOwner && !isAdmin) {
+    throw httpError(403, 'Du får endast ta bort dina egna bokningar');
+  }
+  await pool.query('DELETE FROM bookings WHERE id = $1', [bookingId]);
+  res.status(204).send();
 };
