@@ -46,3 +46,46 @@ export const getBookings = async (req: Request, res: Response) => {
   const bookingList: Booking[] = bookings.rows;
   res.json(bookingList);
 };
+export const updateBooking = async (req: Request, res: Response) => {
+  const bookingId = Number(req.params.id);
+  if (!Number.isInteger(bookingId)) {
+    throw httpError(400, 'Ogiltig id');
+  }
+  const existing = await pool.query(
+    'SELECT user_id FROM bookings WHERE id = $1',
+    [bookingId]
+  );
+  if (existing.rowCount === 0) {
+    throw httpError(404, 'Bookingen finns inte');
+  }
+  const userId: number = res.locals.user.id;
+  const role: string = res.locals.user.role;
+  const ownerId: number = existing.rows[0].user_id;
+  const isOwner = ownerId === userId;
+  const isAdmin = role === 'Admin';
+  if (!isOwner && !isAdmin) {
+    throw httpError(403, ' Du får endast ändra dina egna bokningar');
+  }
+  const roomId: number = req.body.room_id;
+  const startTime: string = req.body.start_time;
+  const endTime: string = req.body.end_time;
+  const rooms = await pool.query('SELECT id FROM rooms WHERE id = $1', [
+    roomId,
+  ]);
+  if (rooms.rowCount === 0) {
+    throw httpError(404, 'Rummet finns inte');
+  }
+  const conflicts = await pool.query(
+    'SELECT id FROM bookings WHERE room_id = $1 AND start_time < $3 AND end_time > $2 AND id <> $4',
+    [roomId, startTime, endTime, bookingId]
+  );
+  if (conflicts.rowCount !== 0) {
+    throw httpError(409, 'Rommen är redan bokad den tiden');
+  }
+  const bookings = await pool.query(
+    'UPDATE bookings SET room_id = $1, start_time = $2, end_time = $3 WHERE id = $4 RETURNING id, user_id, room_id, start_time, end_time',
+    [roomId, startTime, endTime, bookingId]
+  );
+  const booking: Booking = bookings.rows[0];
+  res.json(booking);
+};

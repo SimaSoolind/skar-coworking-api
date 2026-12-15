@@ -10,7 +10,7 @@ import type { User } from '../models/user.js';
 export const register = async (req: Request, res: Response) => {
   const username = req.body.username;
   const existingUsers = await pool.query(
-    'SELECT id FROM users WHERE username =$1',
+    'SELECT id FROM users WHERE username = $1',
     [username]
   );
   if (existingUsers.rows.length > 0) {
