@@ -1,5 +1,4 @@
-// F6: KONTROLLERAR ATT ANVÄNDAREN ÄR INLOGGAD.
-// Vakt: släpper bara in den som har en giltig token, annars 401.
+// Släpper bara igenom den som har en giltig token
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { httpError } from '../utils/http-error.js';

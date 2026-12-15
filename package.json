@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --dir tests",
     "dev": "tsx watch src/server.ts",
     "db:schema": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/schema.sql",
     "db:seed": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/seed.sql",

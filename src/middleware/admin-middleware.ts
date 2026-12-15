@@ -1,5 +1,4 @@
-// KONTROLLERAR ATT ANVÄNDAREN ÄR ADMIN. (F7)
-// Körs efter auth-middleware. Inte admin → 403. Admin → next().
+// Släpper bara igenom admin. Står efter authMiddleware.
 import type { Request, Response, NextFunction } from "express";
 import { httpError } from "../utils/http-error.js";
 export const adminMiddleware = (req: Request, res: Response, next: NextFunction) => {

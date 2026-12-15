@@ -1,5 +1,4 @@
-// JOBBET FÖR RUM, funktionerna som routes pekar på.
-// Läser req (params, query, body), frågar databasen och skickar svar med res.status
+// Visa, skapa, ändra och ta bort rum.
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
 import type { Room } from '../models/room.js';
@@ -24,7 +23,7 @@ export const createRoom = async (req: Request, res: Response) => {
 export const updateRoom = async (req: Request, res: Response) => {
   const roomId = Number(req.params.id);
   if (!Number.isInteger(roomId)) {
-    throw httpError(400, 'Ogiltig id');
+    throw httpError(400, 'Ogiltigt id');
   }
   const name = req.body.name;
   const capacity = req.body.capacity;
@@ -34,7 +33,7 @@ export const updateRoom = async (req: Request, res: Response) => {
     [name, capacity, type, roomId]
   );
   if (rooms.rowCount === 0) {
-    throw httpError(404, ' Rummet finns inte');
+    throw httpError(404, 'Rummet finns inte');
   }
   const room: Room = rooms.rows[0];
   res.json(room);
@@ -42,11 +41,11 @@ export const updateRoom = async (req: Request, res: Response) => {
 export const deleteRoom = async (req: Request, res: Response) => {
   const roomId = Number(req.params.id);
   if (!Number.isInteger(roomId)) {
-    throw httpError(400, ' Ogiltig id');
+    throw httpError(400, 'Ogiltigt id');
   }
   const rooms = await pool.query('DELETE FROM rooms WHERE id = $1', [roomId]);
   if(rooms.rowCount === 0){
-    throw httpError(404, ' Rummen finns inte')
+    throw httpError(404, 'Rummet finns inte');
   }
   res.status(204).send();
 };

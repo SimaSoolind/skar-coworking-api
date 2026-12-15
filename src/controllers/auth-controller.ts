@@ -1,5 +1,4 @@
-// JOBBET FÖR INLOGGNING. (F6)
-// register: hashar lösenordet med bcrypt och sparar användaren. login: kontrollerar lösenordet och skapar en JWT.
+// Skapa konto och logga in. Lösenordet sparas bara som hash, och inloggning ger en token.
 import jwt from 'jsonwebtoken';
 import type { Request, Response } from 'express';
 import bcrypt from 'bcrypt';

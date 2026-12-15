@@ -6,13 +6,13 @@
 INSERT INTO users (username, password_hash, role)
 VALUES
 ('admin', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'Admin'),
-('sima', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('anna', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('erik', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('lisa', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('omar', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('maria', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
-('johan', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User');
+('Nora', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Anna', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Erik', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Lisa', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Elias', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Maria', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User'),
+('Johan', '$2b$10$6X102Nm.W7vjwi.Z8AlEVeGfNCgZpqRG9l/BVaCIqzz.0A.cOhJme', 'User');
 
 -- Rum (7 st): tre konferensrum och fyra arbetsplatser
 INSERT INTO rooms (name, capacity, type)
@@ -25,10 +25,7 @@ VALUES
 ('Stenen', 1, 'workspace'),
 ('Ön', 12, 'conference');
 
--- Bokningar: user_id och room_id pekar på raderna ovan
--- Holmen (1) är FULLBOKAT 16/11 kl 09–17: tre bokningar direkt efter varandra.
--- Bäcken (4) är FULLBOKAD hela dagen 16/11.
--- Ön (7) har inga bokningar alls: alltid ledigt.
+-- Bokningar för att testa krockar: Holmen (1) och Bäcken (4) är fullbokade 16/11, Ön (7) är alltid ledigt.
 INSERT INTO bookings (user_id, room_id, start_time, end_time)
 VALUES
 (2, 1, '2026-11-16 09:00', '2026-11-16 11:00'),  -- sima, Holmen

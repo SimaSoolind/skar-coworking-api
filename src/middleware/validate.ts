@@ -9,7 +9,7 @@ export const validateRegister = (
   res: Response,
   next: NextFunction
 ) => {
-  // kolla datan mot reglerna
+
   const result = registerSchema.safeParse(req.body ?? {});
   if (!result.success) {
     const firstError = result.error.issues[0]?.message ?? 'Ogiltig data';

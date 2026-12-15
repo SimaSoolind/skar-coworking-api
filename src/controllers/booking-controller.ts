@@ -1,4 +1,4 @@
-// Kontrollerar krockar (409), bara ägaren eller admin får ändra (403), och svarar med res.status
+// Bokningar. Bara ägaren eller admin får ändra och ta bort.
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
 import type { Booking } from '../models/booking.js';
@@ -20,7 +20,7 @@ export const createBooking = async (req: Request, res: Response) => {
     [roomId, start_time, end_time]
   );
   if (overlapping.rowCount !== 0) {
-    throw httpError(409, 'Rummet är redan bokad');
+    throw httpError(409, 'Rummet är redan bokat');
   }
   const bookings = await pool.query(
     'INSERT INTO bookings (user_id, room_id, start_time, end_time) VALUES ($1, $2, $3, $4) RETURNING id, user_id, room_id, start_time, end_time',
@@ -50,14 +50,14 @@ export const getBookings = async (req: Request, res: Response) => {
 export const updateBooking = async (req: Request, res: Response) => {
   const bookingId = Number(req.params.id);
   if (!Number.isInteger(bookingId)) {
-    throw httpError(400, 'Ogiltig id');
+    throw httpError(400, 'Ogiltigt id');
   }
   const existing = await pool.query(
     'SELECT user_id FROM bookings WHERE id = $1',
     [bookingId]
   );
   if (existing.rowCount === 0) {
-    throw httpError(404, 'Bookingen finns inte');
+    throw httpError(404, 'Bokningen finns inte');
   }
   const userId: number = res.locals.user.id;
   const role: string = res.locals.user.role;
@@ -65,7 +65,7 @@ export const updateBooking = async (req: Request, res: Response) => {
   const isOwner = ownerId === userId;
   const isAdmin = role === 'Admin';
   if (!isOwner && !isAdmin) {
-    throw httpError(403, ' Du får endast ändra dina egna bokningar');
+    throw httpError(403, 'Du får endast ändra dina egna bokningar');
   }
   const roomId: number = req.body.room_id;
   const startTime: string = req.body.start_time;
@@ -81,7 +81,7 @@ export const updateBooking = async (req: Request, res: Response) => {
     [roomId, startTime, endTime, bookingId]
   );
   if (conflicts.rowCount !== 0) {
-    throw httpError(409, 'Rommen är redan bokad den tiden');
+    throw httpError(409, 'Rummet är redan bokat den tiden');
   }
   const bookings = await pool.query(
     'UPDATE bookings SET room_id = $1, start_time = $2, end_time = $3 WHERE id = $4 RETURNING id, user_id, room_id, start_time, end_time',
@@ -94,14 +94,14 @@ export const updateBooking = async (req: Request, res: Response) => {
 export const deleteBooking = async (req: Request, res: Response) => {
   const bookingId = Number(req.params.id);
   if (!Number.isInteger(bookingId)) {
-    throw httpError(400, 'Ogiltig id');
+    throw httpError(400, 'Ogiltigt id');
   }
   const existing = await pool.query(
     'SELECT user_id FROM bookings WHERE id = $1',
     [bookingId]
   );
   if (existing.rowCount === 0) {
-    throw httpError(404, 'Bookingen finns inte');
+    throw httpError(404, 'Bokningen finns inte');
   }
   const userId: number = res.locals.user.id;
   const role: string = res.locals.user.role;

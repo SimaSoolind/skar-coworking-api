@@ -1,5 +1,4 @@
-// ADRESSERNA FÖR INLOGGNING: POST /register och POST /login. (F6)
-// Säger bara VILKEN funktion som ska köras. Jobbet görs i auth-controller.ts.
+// Adresserna för konto och inloggning. Öppna för alla, ingen token behövs.
 import { Router } from 'express';
 import { register, login } from '../controllers/auth-controller.js';
 import { validateRegister, validateLogin } from '../middleware/validate.js';
