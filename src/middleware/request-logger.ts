@@ -1,2 +1,12 @@
-// MIDDLEWARE = kod som körs på varje förfrågan INNAN routen.
-// Den här skriver ut metod och adress i terminalen, t.ex. "GET /rooms", och anropar sedan next().
+// Skriver ut metod och adress för varje förfrågan. Aldrig body eller token.
+import type { Request, Response, NextFunction } from 'express';
+import { logger } from '../config/logger.js';
+
+export const requestLogger = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  logger.info(`${req.method} ${req.originalUrl}`);
+  next();
+};
