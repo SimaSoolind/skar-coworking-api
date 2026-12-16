@@ -2,6 +2,7 @@
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
 import type { Booking } from '../models/booking.js';
+import type { AdminBooking } from '../models/admin-booking.js';
 import { httpError } from '../utils/http-error.js';
 
 export const createBooking = async (req: Request, res: Response) => {
@@ -35,9 +36,12 @@ export const getBookings = async (req: Request, res: Response) => {
   const role: string = res.locals.user.role;
   if (role === 'Admin') {
     const allBookings = await pool.query(
-      'SELECT id, user_id, room_id, start_time, end_time FROM bookings ORDER BY start_time'
+      `SELECT bookings.id, bookings.user_id, users.username, bookings.room_id, bookings.start_time, bookings.end_time
+       FROM bookings
+       JOIN users ON users.id = bookings.user_id
+       ORDER BY bookings.start_time`
     );
-    const allBookingList: Booking[] = allBookings.rows;
+    const allBookingList: AdminBooking[] = allBookings.rows;
     return res.json(allBookingList);
   }
   const bookings = await pool.query(
