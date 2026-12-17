@@ -163,7 +163,7 @@ Authorization: Bearer <token>
 { "username": "Sara", "password": "Hemligt123" }
 ```
 
-Användarnamnet har 3–50 tecken. Lösenordet har 8–72 tecken.
+Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, `-` och `_`. Lösenordet har 8–72 tecken.
 
 | Status | När |
 |--------|-----|

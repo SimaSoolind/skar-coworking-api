@@ -32,6 +32,22 @@ describe('Felaktig data vid registrering ger 400', () => {
     expect(response.body.error).toBe('Användarnamnet måste ha minst 3 tecken');
   });
 
+  it('username med mellanslag ger 400 med svenskt meddelande', async () => {
+    const response = await supertest(app)
+      .post('/register')
+      .send({ ...validRegister, username: 'Nora Svensson' });
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe('Användarnamnet får bara ha bokstäver, siffror, - och _');
+  });
+
+  it('username med <script> ger 400 med svenskt meddelande', async () => {
+    const response = await supertest(app)
+      .post('/register')
+      .send({ ...validRegister, username: '<script>' });
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe('Användarnamnet får bara ha bokstäver, siffror, - och _');
+  });
+
   it('extra fält role ger 400 med svenskt meddelande', async () => {
     const response = await supertest(app)
       .post('/register')
