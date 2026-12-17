@@ -1,95 +1,385 @@
-# Coworking-bokning – backend
+# Skär Coworking – API för rumsbokning
 
-Ett API där användare registrerar sig, loggar in och bokar arbetsplatser eller konferensrum.
-Admin hanterar rum och användare.
+Ett REST-API för ett coworking-kontor i skärgården. Användare registrerar sig, loggar in och bokar arbetsplatser eller konferensrum.
+Admin hanterar rum och användare. Bokningar får notiser i realtid.
 
-**Teknik:** Node.js, Express, TypeScript, PostgreSQL (i Docker)
+**Teknik:** Node.js 24 · Express 5 · TypeScript (strict) · PostgreSQL 17 · Redis · socket.io · zod · bcrypt · JWT · Winston · vitest
 
-> Resten av README (installation, API-dokumentation, deploy) fylls i när projektet är klart.
+**Publik adress:** _fylls i efter deploy_
+
+---
+
+## Innehåll
+
+1. [Funktioner](#funktioner)
+2. [Kom igång](#kom-igång)
+3. [Testkonton](#testkonton)
+4. [API-dokumentation](#api-dokumentation)
+5. [Notiser i realtid](#notiser-i-realtid)
+6. [Lastbalansering](#lastbalansering)
+7. [Säkerhet](#säkerhet)
+8. [Tester](#tester)
+9. [Karta över projektet](#karta-över-projektet)
+
+---
+
+## Funktioner
+
+| Område | Vad |
+|--------|-----|
+| Konto | registrera och logga in. Lösenordet sparas bara som bcrypt-hash. Inloggning ger en JWT |
+| Roller | `User` och `Admin`. Admin hanterar rum och användare |
+| Rum | alla ser rummen. Bara Admin skapar, ändrar och tar bort |
+| Bokningar | inloggade bokar. Krockande tider ger 409. User ser och ändrar bara sina egna |
+| Cache | `GET /rooms` cachas i Redis i 60 sekunder. Cachen töms när ett rum ändras |
+| Notiser | socket.io skickar en notis när en bokning skapas, ändras eller tas bort |
+| Loggning | Winston loggar varje förfrågan i `combined.log` och fel i `error.log` |
+| Lastbalansering | `npm run start:cluster` startar en server per processorkärna |
+
+---
+
+## Kom igång
+
+### Det här behövs
+
+- Node.js 24
+- Docker (för PostgreSQL och Redis)
+
+### 1. Hämta koden och installera paketen
+
+```bash
+git clone <repo-adressen>
+cd HotellSkar-api
+npm install
+```
+
+### 2. Starta databasen och Redis i Docker
+
+```bash
+docker run --name hotell-solsidan-db -e POSTGRES_PASSWORD=<välj-ett-lösenord> -e POSTGRES_DB=hotell_solsidan -p 127.0.0.1:5433:5432 -d postgres:17
+```
+
+```bash
+docker run --name skar-redis -p 127.0.0.1:6379:6379 -d redis
+```
+
+Båda lyssnar bara på `127.0.0.1`, så att de inte syns utanför datorn.
+
+### 3. Skapa `.env`
+
+Kopiera mallen och fyll i egna värden:
+
+```bash
+cp .env.example .env
+```
+
+| Variabel | Betyder | Exempel |
+|----------|---------|---------|
+| `DATABASE_URL` | adressen till PostgreSQL | `postgres://postgres:<lösenord>@localhost:5433/hotell_solsidan` |
+| `JWT_SECRET` | hemligheten som signerar token. Lång och slumpad | `<minst 32 slumpade tecken>` |
+| `REDIS_URL` | adressen till Redis | `redis://localhost:6379` |
+| `NODE_ENV` | `production` på servern i molnet | `development` |
+
+`.env` finns aldrig på GitHub.
+
+### 4. Skapa tabellerna och testdatan
+
+```bash
+npm run db:schema
+```
+
+```bash
+npm run db:seed
+```
+
+### 5. Starta servern
+
+```bash
+npm run dev
+```
+
+Servern körs på `http://localhost:3000`. `GET /` svarar `{ "message": "servern funkar" }`.
+
+### Alla kommandon
+
+| Kommando | Gör |
+|----------|-----|
+| `npm run dev` | startar servern och startar om den när koden ändras |
+| `npm run start:cluster` | startar en server per processorkärna |
+| `npm test` | kör testerna (vitest) |
+| `npm run typecheck` | kontrollerar typerna |
+| `npm run audit` | letar efter sårbara paket |
+| `npm run db:schema` | bygger om tabellerna (all data försvinner) |
+| `npm run db:seed` | lägger in testdata |
+
+---
+
+## Testkonton
+
+Alla testkonton har lösenordet `Hemligt123`.
+
+| Användarnamn | Roll |
+|--------------|------|
+| `admin` | Admin |
+| `Nora` | User |
+| `Anna` | User |
+| `Erik` | User |
+| `Lisa` | User |
+
+---
+
+## API-dokumentation
+
+### Så skickas token
+
+Logga in med `POST /login`. Skicka sedan token i headern på skyddade adresser:
+
+```
+Authorization: Bearer <token>
+```
+
+### Översikt
+
+| Metod | Adress | Vem får | Gör |
+|-------|--------|---------|-----|
+| POST | `/register` | alla | skapar ett konto |
+| POST | `/login` | alla | loggar in och ger en token |
+| GET | `/rooms` | alla | visar alla rum |
+| POST | `/rooms` | Admin | skapar ett rum |
+| PUT | `/rooms/:id` | Admin | ändrar ett rum |
+| DELETE | `/rooms/:id` | Admin | tar bort ett rum |
+| GET | `/bookings` | inloggad | User ser sina egna, Admin ser alla (med användarnamn) |
+| POST | `/bookings` | inloggad | skapar en bokning |
+| PUT | `/bookings/:id` | ägaren eller Admin | ändrar en bokning |
+| DELETE | `/bookings/:id` | ägaren eller Admin | tar bort en bokning |
+| GET | `/users` | Admin | visar alla användare (utan lösenord) |
+| DELETE | `/users/:id` | Admin | tar bort en användare och användarens bokningar |
+
+### Konto
+
+**POST /register**
+
+```json
+{ "username": "Sara", "password": "Hemligt123" }
+```
+
+Användarnamnet har 3–50 tecken. Lösenordet har 8–72 tecken.
+
+| Status | När |
+|--------|-----|
+| 201 | kontot skapades. Svaret: `{ "id": 6, "username": "Sara", "role": "User" }` |
+| 400 | fel data, till exempel för kort lösenord |
+| 409 | användarnamnet är upptaget |
+
+**POST /login**
+
+```json
+{ "username": "admin", "password": "Hemligt123" }
+```
+
+| Status | När |
+|--------|-----|
+| 200 | rätt. Svaret: `{ "token": "eyJ..." }` |
+| 400 | fel data |
+| 401 | fel användarnamn eller lösenord |
+
+### Rum
+
+**POST /rooms** och **PUT /rooms/:id** (Admin)
+
+```json
+{ "name": "Utö", "capacity": 6, "type": "conference" }
+```
+
+`type` är `workspace` eller `conference`. `capacity` är ett heltal, minst 1.
+
+| Status | När |
+|--------|-----|
+| 200 / 201 | rummet ändrades / skapades |
+| 204 | rummet togs bort (DELETE) |
+| 400 | fel data eller ogiltigt id |
+| 401 | ingen eller ogiltig token |
+| 403 | inloggad, men inte Admin |
+| 404 | rummet finns inte |
+
+### Bokningar
+
+**POST /bookings** och **PUT /bookings/:id**
+
+```json
+{ "room_id": 1, "start_time": "2026-12-20T09:00:00Z", "end_time": "2026-12-20T10:00:00Z" }
+```
+
+`user_id` skickas aldrig. Servern tar den från token.
+
+| Status | När |
+|--------|-----|
+| 200 / 201 | bokningen ändrades / skapades |
+| 204 | bokningen togs bort (DELETE) |
+| 400 | fel data, eller sluttiden är före starttiden |
+| 401 | ingen eller ogiltig token |
+| 403 | bokningen är inte din (och du är inte Admin) |
+| 404 | rummet eller bokningen finns inte |
+| 409 | tiden krockar med en annan bokning i samma rum |
+
+### Användare (Admin)
+
+| Status | När |
+|--------|-----|
+| 200 | `GET /users`: lista med `id`, `username` och `role` |
+| 204 | `DELETE /users/:id`: användaren och användarens bokningar togs bort |
+| 400 | ogiltigt id |
+| 401 / 403 | inte inloggad / inte Admin |
+| 404 | användaren finns inte |
+
+### Felmeddelanden
+
+Alla fel har samma form:
+
+```json
+{ "error": "Du måste logga in" }
+```
+
+SQL-fel och stack traces visas aldrig. Okända fel ger `500` med ett allmänt meddelande.
+
+---
+
+## Notiser i realtid
+
+Servern skickar notiser med socket.io på samma port (3000).
+
+| Notis | Skickas när | Innehåll |
+|-------|-------------|----------|
+| `booking-created` | en bokning skapas | bokningen |
+| `booking-updated` | en bokning ändras | bokningen |
+| `booking-deleted` | en bokning tas bort | `{ "id": 17 }` |
+
+- Bara inloggade får koppla upp sig. Token skickas i `auth.token`.
+- Notisen går bara till den som äger bokningen och till alla Admin.
+- Bara websocket används (`transports: ['websocket']`).
+
+**Prova:** starta servern och kör i en annan terminal:
+
+```bash
+npx tsx tests/notification-listener.ts admin Hemligt123
+```
+
+Skapa, ändra eller ta bort en bokning. Notisen visas i terminalen.
+
+---
+
+## Lastbalansering
+
+```bash
+npm run start:cluster
+```
+
+- Startar en kopia av servern per processorkärna. Alla delar port 3000.
+- Förfrågningarna fördelas i tur och ordning (round robin). `GET /` visar `pid`, så att man ser vilken kopia som svarar.
+- Om en kopia kraschar startar en ny direkt.
+- Cachen ligger i Redis, så alla kopior delar den.
+- Notiserna går via Redis-adaptern (`@socket.io/redis-adapter`), så de når lyssnare på alla kopior.
+
+Stoppa `npm run dev` först. Bara ett program kan använda port 3000.
+
+---
+
+## Säkerhet
+
+| Risk | Skydd |
+|------|-------|
+| SQL injection | alla SQL-frågor använder `$1`, `$2`, aldrig ihopsatt text |
+| Felaktig data | zod kontrollerar all body. Okända fält ger 400 (`strictObject`) |
+| Stulna lösenord | bara bcrypt-hash sparas. `password_hash` skickas aldrig i svaren |
+| Falsk token | `jwt.verify` med bara `HS256` |
+| Fel person ändrar | rollkontroll (403) och ägarkontroll för bokningar (403) |
+| Läckta fel | felhanteraren visar aldrig SQL-fel eller stack trace |
+| Hemligheter | `.env` finns i `.gitignore` |
+| HTTP-headers | `helmet` |
+| Stora förfrågningar | `express.json({ limit: '100kb' })` |
+| Loggar | loggar metod och adress, aldrig body, lösenord eller token |
+| Databas och Redis | lyssnar bara på `127.0.0.1` |
+
+---
+
+## Tester
+
+```bash
+npm test
+```
+
+| Var | Vad |
+|-----|-----|
+| `tests/*.test.ts` | vitest-tester för zod-reglerna (rum, bokningar, användare) |
+| Postman-samlingen | alla adresser, rätt och fel fall (200, 201, 204, 400, 401, 403, 404, 409) |
+| `tests/notification-listener.ts` | testverktyg som skriver ut socket.io-notiser |
 
 ---
 
 ## Karta över projektet
 
-Strukturen är bestämd och ändras inte. Varje fil har en kommentar högst upp som säger vad som ska stå i den.
-
 ```
 HotellSkar-api/
-├── src/                      ALL KOD.
-│   ├── server.ts             Startfilen. Startar servern.
-│   ├── app.ts                Bygger appen: middleware + routes.
+├── src/
+│   ├── server.ts             startar servern och kopplar socket.io
+│   ├── cluster.ts            en server per processorkärna
+│   ├── app.ts                middleware, adresser och felhanteraren sist
 │   │
-│   ├── config/               INSTÄLLNINGAR.
-│   │   └── database.ts           Kopplingen till PostgreSQL        (F4)
+│   ├── config/               kopplingar
+│   │   ├── database.ts           PostgreSQL (pg Pool)
+│   │   ├── redis.ts              Redis för cachen och notiserna
+│   │   ├── socket.ts             socket.io: token-kontroll och rum
+│   │   └── logger.ts             Winston
 │   │
-│   ├── models/               RITNINGAR. Hur en rad i databasen ser ut (typer).
-│   │   ├── user.ts               User                             (F4)
-│   │   ├── room.ts               Room                             (F4)
-│   │   └── booking.ts            Booking                          (F4)
+│   ├── routes/               adresserna och vilka kontroller som körs
+│   │   ├── all-routes.ts
+│   │   ├── auth-routes.ts        /register, /login
+│   │   ├── room-routes.ts        /rooms
+│   │   ├── booking-routes.ts     /bookings
+│   │   └── user-routes.ts        /users
 │   │
-│   ├── routes/               ADRESSERNA. Bara vilken funktion som körs.
-│   │   ├── all-routes.ts         Samlar alla route-filer
-│   │   ├── auth-routes.ts        POST /register, POST /login      (F6)
-│   │   ├── room-routes.ts        /rooms                           (F5, F7)
-│   │   └── booking-routes.ts     /bookings                        (F5)
+│   ├── controllers/          jobbet: SQL och svar med statuskod
+│   │   ├── auth-controller.ts
+│   │   ├── room-controller.ts
+│   │   ├── booking-controller.ts
+│   │   └── user-controller.ts
 │   │
-│   ├── controllers/          JOBBET. Läser req, skickar res med statuskod.
-│   │   ├── auth-controller.ts    Registrera och logga in          (F6)
-│   │   ├── room-controller.ts    Skapa, hämta, ändra, ta bort rum (F5)
-│   │   └── booking-controller.ts Bokningar och krockkontroll      (F5)
+│   ├── middleware/           kontroller som körs före controllern
+│   │   ├── request-logger.ts     loggar varje förfrågan
+│   │   ├── validate.ts           zod → 400
+│   │   ├── auth-middleware.ts    inloggad? → 401
+│   │   ├── admin-middleware.ts   Admin? → 403
+│   │   └── error-handler.ts      alla fel på ett ställe
 │   │
-│   ├── middleware/           KONTROLLER som körs FÖRE controllern.
-│   │   ├── request-logger.ts     Skriver "GET /rooms" i terminalen (F2)
-│   │   ├── validate.ts           Kontrollerar datan med zod       (F5)
-│   │   ├── auth-middleware.ts    Är användaren inloggad? (401)    (F6)
-│   │   ├── admin-middleware.ts   Är användaren admin? (403)       (F7)
-│   │   └── error-handler.ts      Fångar alla fel på ett ställe    (F5)
+│   ├── models/               TypeScript-typer
+│   │   ├── user.ts, public-user.ts
+│   │   ├── room.ts
+│   │   └── booking.ts, admin-booking.ts
 │   │
-│   ├── schemas/              ZOD-REGLER. Hur datan ska se ut.
-│   │   ├── user-schemas.ts       username, password               (F5)
-│   │   ├── room-schemas.ts       name, capacity, type             (F5)
-│   │   └── booking-schemas.ts    room_id, start_time, end_time    (F5)
-│   │
-│   └── utils/                HJÄLPARE.
-│       └── http-error.ts         Ett fel med statuskod (409, 401)  (F5)
+│   ├── schemas/              zod-regler
+│   └── utils/
+│       └── http-error.ts         fel med statuskod
 │
-├── db/                       DATABASEN.
-│   ├── schema.sql            Skapar tabellerna
-│   ├── seed.sql              Testdata
-│   ├── queries.sql           Testfrågor
+├── db/
+│   ├── schema.sql            tabellerna users, rooms, bookings
+│   ├── seed.sql              testdata
+│   ├── queries.sql           testfrågor
 │   └── er-diagram.png        ER-diagrammet
 │
-├── docs/                     Mina planer (privat – finns inte på GitHub)
-├── public/                   Frontend
-│
-├── .env                      Hemligheter. Finns ALDRIG på GitHub.
-├── .env.example              Mall för .env, utan riktiga värden
-├── package.json              Paket och kortkommandon (npm run ...)
-└── stegen.md                 Mina anteckningar (privat – finns inte på GitHub)
+├── tests/                    vitest + notis-lyssnaren
+├── .env.example              mall för .env
+└── package.json
 ```
 
-## Var lägger jag …?
-
-| Jag ska skriva … | Fil |
-|------------------|-----|
-| en ny adress, t.ex. `GET /rooms` | `src/routes/` |
-| vad som händer i adressen | `src/controllers/` |
-| en SQL-fråga mot databasen | `src/controllers/` (kopplingen finns i `src/config/database.ts`) |
-| hur en rad i databasen ser ut (typ) | `src/models/` |
-| ett fel med statuskod, t.ex. 409 | `src/utils/http-error.ts` |
-| en kontroll som körs före, t.ex. inloggning | `src/middleware/` |
-| regler för hur datan ska se ut | `src/schemas/` |
-| SQL för tabellerna | `db/schema.sql` |
-
-## Så går en förfrågan genom projektet
+### Så går en förfrågan genom projektet
 
 ```
-Postman / React
-   → src/server.ts → src/app.ts
-   → src/middleware/ (logger, validate, auth, admin)
-   → src/routes/
-   → src/controllers/
-   → src/config/database.ts (SQL med $1, $2)
-   → db/ (PostgreSQL)
-   → svar tillbaka med statuskod och JSON
+Postman
+  → server.ts → app.ts
+  → middleware (logger → helmet → json → auth → admin → validate)
+  → routes → controllers
+  → config/database.ts (SQL med $1, $2) → PostgreSQL
+  → svar med statuskod och JSON
 ```
+
+![ER-diagram](db/er-diagram.png)
