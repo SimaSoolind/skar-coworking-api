@@ -2,8 +2,12 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { Socket } from 'socket.io';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { publishClient, subscribeClient } from './redis.js';
 
-export const io = new Server();
+export const io = new Server({ transports: ['websocket'] });
+const redisAdapter = createAdapter(publishClient, subscribeClient);
+io.adapter(redisAdapter);
 type nextStep = (error?: Error) => void;
 const checkToken = (socket: Socket, next: nextStep) => {
   const token = socket.handshake.auth.token;

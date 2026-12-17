@@ -10,3 +10,9 @@ const showRedisError = (error: Error) => {
 };
 redisClient.on('error', showRedisError);
 await redisClient.connect();
+export const publishClient = redisClient.duplicate();
+export const subscribeClient = redisClient.duplicate();
+publishClient.on('error', showRedisError);
+subscribeClient.on('error', showRedisError);
+await publishClient.connect();
+await subscribeClient.connect();

@@ -13,7 +13,7 @@ const loginResponse = await fetch(baseUrl + '/login', {
 const loginBody = await loginResponse.json();
 const token: string = loginBody.token;
 
-const socket = io(baseUrl, { auth: { token: token } });
+const socket = io(baseUrl, { auth: { token: token }, transports: ['websocket'] });
 
 const showConnected = () => {
   console.log('Inloggad som', username, '. Väntar på notiser...');
