@@ -1,5 +1,6 @@
 // FÅNGAR ALLA FEL på ett ställe.
 import type { Request, Response, NextFunction } from "express";
+import { logger } from '../config/logger.js';
 
 export const errorHandler = (error: Error & { status?: number; type?: string }, req: Request, res: Response, next: NextFunction) =>{
     const status = error.status ?? 500;
@@ -10,6 +11,6 @@ export const errorHandler = (error: Error & { status?: number; type?: string }, 
     if (status === 500) {
         message = 'Något gick fel';
     }
-    console.error('Fel:', status, message);
+    logger.error(status + ' ' + message);
     res.status (status ).json({error: message });
 }

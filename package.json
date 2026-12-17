@@ -6,6 +6,7 @@
   "scripts": {
     "test": "vitest run --dir tests",
     "dev": "tsx watch src/server.ts",
+    "start:cluster": "tsx src/cluster.ts",
     "db:schema": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/schema.sql",
     "db:seed": "docker exec -i hotell-solsidan-db psql -U postgres -d hotell_solsidan -v ON_ERROR_STOP=1 < db/seed.sql",
     "typecheck": "tsc --noEmit",
