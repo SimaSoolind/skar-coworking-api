@@ -1,6 +1,7 @@
 // Bokningar. Bara ägaren eller admin får ändra och ta bort.
 import type { Request, Response } from 'express';
 import { pool } from '../config/database.js';
+import { io } from '../config/socket.js';
 import type { Booking } from '../models/booking.js';
 import type { AdminBooking } from '../models/admin-booking.js';
 import { httpError } from '../utils/http-error.js';
@@ -28,6 +29,9 @@ export const createBooking = async (req: Request, res: Response) => {
     [userId, roomId, start_time, end_time]
   );
   const booking: Booking = bookings.rows[0];
+  io.to('user-' + userId)
+    .to('admins')
+    .emit('booking-created', booking);
   res.status(201).json(booking);
 };
 
@@ -92,6 +96,9 @@ export const updateBooking = async (req: Request, res: Response) => {
     [roomId, startTime, endTime, bookingId]
   );
   const booking: Booking = bookings.rows[0];
+  io.to('user-' + ownerId)
+    .to('admins')
+    .emit('booking-updated', booking);
   res.json(booking);
 };
 
@@ -116,5 +123,8 @@ export const deleteBooking = async (req: Request, res: Response) => {
     throw httpError(403, 'Du får endast ta bort dina egna bokningar');
   }
   await pool.query('DELETE FROM bookings WHERE id = $1', [bookingId]);
+  io.to('user-' + ownerId)
+    .to('admins')
+    .emit('booking-deleted', { id: bookingId });
   res.status(204).send();
 };
