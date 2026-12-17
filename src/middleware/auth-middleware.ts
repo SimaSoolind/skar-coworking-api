@@ -9,7 +9,9 @@ export const authMiddleware = (
   next: NextFunction
 ) => {
   const header = req.headers.authorization;
-  const token = header?.split(' ')[1];
+  const headerToken = header?.split(' ')[1];
+  const cookieToken: string | undefined = req.cookies.token;
+  const token = headerToken ?? cookieToken;
   if (!token) {
     throw httpError(401, 'Du måste logga in');
   }
@@ -18,7 +20,7 @@ export const authMiddleware = (
     throw httpError(500, 'JWT_SECRET saknas i .env');
   }
   try {
-       res.locals.user = jwt.verify(token, secret, { algorithms: ['HS256'] });
+    res.locals.user = jwt.verify(token, secret, { algorithms: ['HS256'] });
     next();
   } catch {
     throw httpError(401, 'Du måste logga in');
