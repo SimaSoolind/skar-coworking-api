@@ -1,4 +1,4 @@
-// Adresserna för konto och inloggning. Öppna för alla, ingen token behövs.
+// Adresserna för konto och inloggning. Bara /me kräver token.
 import { Router } from 'express';
 import { register, login, getMe, logout } from '../controllers/auth-controller.js';
 import { validateRegister, validateLogin } from '../middleware/validate.js';

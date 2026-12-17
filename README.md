@@ -132,11 +132,14 @@ Alla testkonton har lösenordet `Hemligt123`.
 
 ### Så skickas token
 
-Logga in med `POST /login`. Skicka sedan token i headern på skyddade adresser:
+`POST /login` ger token på två sätt:
 
-```
-Authorization: Bearer <token>
-```
+| Klient | Hur token skickas |
+|--------|-------------------|
+| Webbläsare (frontend) | i en cookie som heter `token` (`HttpOnly`, `SameSite=Strict`, `Secure` i production). Webbläsaren skickar den själv |
+| Postman och andra API-klienter | i headern: `Authorization: Bearer <token>` |
+
+`authMiddleware` läser headern först, annars cookien.
 
 ### Översikt
 
@@ -144,6 +147,8 @@ Authorization: Bearer <token>
 |-------|--------|---------|-----|
 | POST | `/register` | alla | skapar ett konto |
 | POST | `/login` | alla | loggar in och ger en token |
+| GET | `/me` | inloggad | visar vem som är inloggad (`id`, `username`, `role`) |
+| POST | `/logout` | alla | tar bort cookien med token (204) |
 | GET | `/rooms` | alla | visar alla rum |
 | POST | `/rooms` | Admin | skapar ett rum |
 | PUT | `/rooms/:id` | Admin | ändrar ett rum |
@@ -179,7 +184,7 @@ Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, 
 
 | Status | När |
 |--------|-----|
-| 200 | rätt. Svaret: `{ "token": "eyJ..." }` |
+| 200 | rätt. Sätter cookien. Svaret: `{ "id": 1, "username": "admin", "role": "Admin", "token": "eyJ..." }` |
 | 400 | fel data |
 | 401 | fel användarnamn eller lösenord |
 
@@ -292,6 +297,8 @@ Stoppa `npm run dev` först. Bara ett program kan använda port 3000.
 | Felaktig data | zod kontrollerar all body. Okända fält ger 400 (`strictObject`) |
 | Stulna lösenord | bara bcrypt-hash sparas. `password_hash` skickas aldrig i svaren |
 | Falsk token | `jwt.verify` med bara `HS256` |
+| Stulen token (XSS) | token i en `HttpOnly`-cookie, som JavaScript inte kan läsa |
+| CSRF | cookien har `SameSite=Strict` |
 | Fel person ändrar | rollkontroll (403) och ägarkontroll för bokningar (403) |
 | Läckta fel | felhanteraren visar aldrig SQL-fel eller stack trace |
 | Hemligheter | `.env` finns i `.gitignore` |
