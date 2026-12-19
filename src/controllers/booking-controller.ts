@@ -49,7 +49,7 @@ export const getBookings = async (req: Request, res: Response) => {
     return res.json(allBookingList);
   }
   const bookings = await pool.query(
-    'SELECT id, user_id, room_id, start_time,end_time FROM bookings WHERE user_id = $1 ORDER BY start_time',
+    'SELECT id, user_id, room_id, start_time, end_time FROM bookings WHERE user_id = $1 ORDER BY start_time',
     [userId]
   );
   const bookingList: Booking[] = bookings.rows;
