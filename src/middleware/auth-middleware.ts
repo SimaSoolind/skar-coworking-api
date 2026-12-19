@@ -2,8 +2,9 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { httpError } from '../utils/http-error.js';
+import { pool } from '../config/database.js';
 
-export const authMiddleware = (
+export const authMiddleware = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -21,8 +22,15 @@ export const authMiddleware = (
   }
   try {
     res.locals.user = jwt.verify(token, secret, { algorithms: ['HS256'] });
-    next();
   } catch {
     throw httpError(401, 'Du måste logga in');
   }
+  const userId: number = res.locals.user.id;
+  const users = await pool.query('SELECT id FROM users WHERE id = $1', [
+    userId,
+  ]);
+  if (users.rowCount === 0) {
+    throw httpError(401, 'Du måste logga in');
+  }
+  next();
 };

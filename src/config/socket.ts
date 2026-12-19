@@ -1,6 +1,7 @@
 // socket.io-server för notiser. Kopplas till servern i server.ts.
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
+import { parseCookie } from 'cookie';
 import { Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { publishClient, subscribeClient } from './redis.js';
@@ -10,7 +11,11 @@ const redisAdapter = createAdapter(publishClient, subscribeClient);
 io.adapter(redisAdapter);
 type nextStep = (error?: Error) => void;
 const checkToken = (socket: Socket, next: nextStep) => {
-  const token = socket.handshake.auth.token;
+  const cookieHeader = socket.handshake.headers.cookie ?? '';
+  const cookies = parseCookie(cookieHeader);
+  const cookieToken = cookies.token;
+  const authToken = socket.handshake.auth.token;
+  const token = authToken ?? cookieToken;
   const secret = process.env.JWT_SECRET;
   if (!token || !secret) {
     return next(new Error('Du måste logga in'));

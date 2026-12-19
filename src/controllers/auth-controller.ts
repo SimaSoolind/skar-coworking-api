@@ -14,7 +14,7 @@ const cookieSettings: CookieOptions = {
   secure: isProduction,
   maxAge: 60 * 60 * 1000,
 };
-
+const dummyHash = await bcrypt.hash(' ', 10);
 export const register = async (req: Request, res: Response) => {
   const username = req.body.username;
   const existingUsers = await pool.query(
@@ -39,6 +39,7 @@ export const login = async (req: Request, res: Response) => {
   const user: User | undefined = users.rows[0];
 
   if (!user) {
+    await bcrypt.compare(req.body.password, dummyHash);
     throw httpError(401, 'Fel användarnamn eller lösenord');
   }
   const passwordMatches = await bcrypt.compare(
@@ -59,7 +60,6 @@ export const login = async (req: Request, res: Response) => {
     id: user.id,
     username: user.username,
     role: user.role,
-    token: token,
   };
   res.cookie('token', token, cookieSettings);
   res.json(loggedInUser);
@@ -70,7 +70,6 @@ export const getMe = async (req: Request, res: Response) => {
     'SELECT id, username, role FROM users WHERE id = $1',
     [userId]
   );
-  
   const user: PublicUser | undefined = users.rows[0];
   if (!user) {
     throw httpError(404, 'Användaren finns inte');

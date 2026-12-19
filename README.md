@@ -1,7 +1,8 @@
 # Skär Coworking – API för rumsbokning
 
-Ett REST-API för ett coworking-kontor i skärgården. Användare registrerar sig, loggar in och bokar arbetsplatser eller konferensrum.
-Admin hanterar rum och användare. Bokningar får notiser i realtid.
+Jag har byggt ett REST-API för ett coworking-kontor i skärgården.
+Man skapar ett konto, loggar in och bokar en arbetsplats eller ett konferensrum.
+Admin bestämmer över rummen och användarna. När en bokning ändras kommer en notis direkt.
 
 **Teknik:** Node.js 24 · Express 5 · TypeScript (strict) · PostgreSQL 17 · Redis · socket.io · zod · bcrypt · JWT · Winston · vitest
 
@@ -11,7 +12,7 @@ Admin hanterar rum och användare. Bokningar får notiser i realtid.
 
 ## Innehåll
 
-1. [Funktioner](#funktioner)
+1. [Vad API:t kan](#vad-apit-kan)
 2. [Kom igång](#kom-igång)
 3. [Testkonton](#testkonton)
 4. [API-dokumentation](#api-dokumentation)
@@ -23,18 +24,18 @@ Admin hanterar rum och användare. Bokningar får notiser i realtid.
 
 ---
 
-## Funktioner
+## Vad API:t kan
 
-| Område | Vad |
-|--------|-----|
-| Konto | registrera och logga in. Lösenordet sparas bara som bcrypt-hash. Inloggning ger en JWT |
-| Roller | `User` och `Admin`. Admin hanterar rum och användare |
-| Rum | alla ser rummen. Bara Admin skapar, ändrar och tar bort |
-| Bokningar | inloggade bokar. Krockande tider ger 409. User ser och ändrar bara sina egna |
-| Cache | `GET /rooms` cachas i Redis i 60 sekunder. Cachen töms när ett rum ändras |
-| Notiser | socket.io skickar en notis när en bokning skapas, ändras eller tas bort |
-| Loggning | Winston loggar varje förfrågan i `combined.log` och fel i `error.log` |
-| Lastbalansering | `npm run start:cluster` startar en server per processorkärna |
+| Område | Med ord |
+|--------|---------|
+| Konto | Man registrerar sig och loggar in. Lösenordet sparas aldrig som text, bara som en bcrypt-hash. Inloggningen ger en JWT (token). |
+| Roller | Det finns två roller: `User` och `Admin`. Admin bestämmer över rum och användare. |
+| Rum | Alla får titta på rummen. Bara Admin får skapa, ändra och ta bort. |
+| Bokningar | Den som är inloggad får boka. Om tiden krockar blir svaret 409. En User ser och ändrar bara sina egna bokningar. |
+| Cache | Listan med rum sparas i Redis i 60 sekunder, så att databasen slipper svara varje gång. När ett rum ändras töms listan. |
+| Notiser | socket.io skickar en notis när en bokning skapas, ändras eller tas bort. |
+| Loggning | Winston skriver varje förfrågan i `combined.log` och varje fel i `error.log`. |
+| Lastbalansering | `npm run start:cluster` startar en server per processorkärna. |
 
 ---
 
@@ -63,24 +64,24 @@ docker run --name hotell-solsidan-db -e POSTGRES_PASSWORD=<välj-ett-lösenord> 
 docker run --name skar-redis -p 127.0.0.1:6379:6379 -d redis
 ```
 
-Båda lyssnar bara på `127.0.0.1`, så att de inte syns utanför datorn.
+Båda lyssnar bara på `127.0.0.1`. Det betyder att bara min egen dator kommer åt dem.
 
 ### 3. Skapa `.env`
 
-Kopiera mallen och fyll i egna värden:
+`.env` är filen med hemligheterna. Kopiera mallen och fyll i egna värden:
 
 ```bash
 cp .env.example .env
 ```
 
-| Variabel | Betyder | Exempel |
+| Variabel | Med ord | Exempel |
 |----------|---------|---------|
 | `DATABASE_URL` | adressen till PostgreSQL | `postgres://postgres:<lösenord>@localhost:5433/hotell_solsidan` |
-| `JWT_SECRET` | hemligheten som signerar token. Lång och slumpad | `<minst 32 slumpade tecken>` |
+| `JWT_SECRET` | hemligheten som skriver under varje token. Den ska vara lång och slumpad. | `<minst 32 slumpade tecken>` |
 | `REDIS_URL` | adressen till Redis | `redis://localhost:6379` |
 | `NODE_ENV` | `production` på servern i molnet | `development` |
 
-`.env` finns aldrig på GitHub.
+`.env` läggs aldrig på GitHub.
 
 ### 4. Skapa tabellerna och testdatan
 
@@ -104,11 +105,11 @@ Servern körs på `http://localhost:3000`. `GET /` svarar `{ "message": "servern
 
 | Kommando | Gör |
 |----------|-----|
-| `npm run dev` | startar servern och startar om den när koden ändras |
+| `npm run dev` | startar servern och startar om den när jag sparar koden |
 | `npm run start:cluster` | startar en server per processorkärna |
 | `npm test` | kör testerna (vitest) |
 | `npm run typecheck` | kontrollerar typerna |
-| `npm run audit` | letar efter sårbara paket |
+| `npm run audit` | letar efter paket med kända säkerhetshål |
 | `npm run db:schema` | bygger om tabellerna (all data försvinner) |
 | `npm run db:seed` | lägger in testdata |
 
@@ -116,7 +117,7 @@ Servern körs på `http://localhost:3000`. `GET /` svarar `{ "message": "servern
 
 ## Testkonton
 
-Alla testkonton har lösenordet `Hemligt123`.
+Alla testkonton har lösenordet `Hemligt123`. Det är bara testdata.
 
 | Användarnamn | Roll |
 |--------------|------|
@@ -132,21 +133,22 @@ Alla testkonton har lösenordet `Hemligt123`.
 
 ### Så skickas token
 
-`POST /login` ger token på två sätt:
+När man loggar in lägger servern token i en cookie. Cookien är `HttpOnly`, så JavaScript kan inte läsa den.
+Token kan skickas på två sätt:
 
 | Klient | Hur token skickas |
 |--------|-------------------|
-| Webbläsare (frontend) | i en cookie som heter `token` (`HttpOnly`, `SameSite=Strict`, `Secure` i production). Webbläsaren skickar den själv |
+| Webbläsare (frontend) | i cookien `token` (`HttpOnly`, `SameSite=Strict`, `Secure` i production). Webbläsaren skickar den själv. |
 | Postman och andra API-klienter | i headern: `Authorization: Bearer <token>` |
 
-`authMiddleware` läser headern först, annars cookien.
+`authMiddleware` läser headern först. Finns ingen header läser den cookien.
 
 ### Översikt
 
 | Metod | Adress | Vem får | Gör |
 |-------|--------|---------|-----|
 | POST | `/register` | alla | skapar ett konto |
-| POST | `/login` | alla | loggar in och ger en token |
+| POST | `/login` | alla | loggar in och lägger token i cookien |
 | GET | `/me` | inloggad | visar vem som är inloggad (`id`, `username`, `role`) |
 | POST | `/logout` | alla | tar bort cookien med token (204) |
 | GET | `/rooms` | alla | visar alla rum |
@@ -168,7 +170,7 @@ Alla testkonton har lösenordet `Hemligt123`.
 { "username": "Sara", "password": "Hemligt123" }
 ```
 
-Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, `-` och `_`. Lösenordet har 8–72 tecken.
+Användarnamnet har 3–50 tecken. Det får bara ha bokstäver (även å, ä, ö), siffror, `-` och `_`. Lösenordet har 8–72 tecken.
 
 | Status | När |
 |--------|-----|
@@ -184,9 +186,9 @@ Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, 
 
 | Status | När |
 |--------|-----|
-| 200 | rätt. Sätter cookien. Svaret: `{ "id": 1, "username": "admin", "role": "Admin", "token": "eyJ..." }` |
+| 200 | rätt. Cookien sätts. Svaret: `{ "id": 1, "username": "admin", "role": "Admin" }` |
 | 400 | fel data |
-| 401 | fel användarnamn eller lösenord |
+| 401 | fel användarnamn eller lösenord. Samma text och samma tid i båda fallen. |
 
 ### Rum
 
@@ -206,6 +208,7 @@ Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, 
 | 401 | ingen eller ogiltig token |
 | 403 | inloggad, men inte Admin |
 | 404 | rummet finns inte |
+| 409 | ett annat rum heter redan så |
 
 ### Bokningar
 
@@ -215,7 +218,7 @@ Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, 
 { "room_id": 1, "start_time": "2026-12-20T09:00:00Z", "end_time": "2026-12-20T10:00:00Z" }
 ```
 
-`user_id` skickas aldrig. Servern tar den från token.
+`user_id` skickas aldrig. Servern tar den från token, så ingen kan boka i någon annans namn.
 
 | Status | När |
 |--------|-----|
@@ -235,17 +238,18 @@ Användarnamnet har 3–50 tecken: bara bokstäver (även å, ä, ö), siffror, 
 | 204 | `DELETE /users/:id`: användaren och användarens bokningar togs bort |
 | 400 | ogiltigt id |
 | 401 / 403 | inte inloggad / inte Admin |
+| 403 | Admin försöker ta bort sitt eget konto |
 | 404 | användaren finns inte |
 
 ### Felmeddelanden
 
-Alla fel har samma form:
+Alla fel ser likadana ut:
 
 ```json
 { "error": "Du måste logga in" }
 ```
 
-SQL-fel och stack traces visas aldrig. Okända fel ger `500` med ett allmänt meddelande.
+SQL-fel och stack traces visas aldrig. Ett okänt fel ger `500` med ett allmänt meddelande.
 
 ---
 
@@ -259,7 +263,7 @@ Servern skickar notiser med socket.io på samma port (3000).
 | `booking-updated` | en bokning ändras | bokningen |
 | `booking-deleted` | en bokning tas bort | `{ "id": 17 }` |
 
-- Bara inloggade får koppla upp sig. Token skickas i `auth.token`.
+- Bara inloggade får koppla upp sig. Webbläsaren skickar cookien automatiskt. Andra klienter (till exempel testskriptet) skickar token i `auth.token`.
 - Notisen går bara till den som äger bokningen och till alla Admin.
 - Bara websocket används (`transports: ['websocket']`).
 
@@ -279,32 +283,35 @@ Skapa, ändra eller ta bort en bokning. Notisen visas i terminalen.
 npm run start:cluster
 ```
 
-- Startar en kopia av servern per processorkärna. Alla delar port 3000.
-- Förfrågningarna fördelas i tur och ordning (round robin). `GET /` visar `pid`, så att man ser vilken kopia som svarar.
+- Det startar en kopia av servern per processorkärna. Alla kopior delar port 3000.
+- Förfrågningarna delas ut i tur och ordning (round robin). `GET /` visar `pid`, så man ser vilken kopia som svarar.
 - Om en kopia kraschar startar en ny direkt.
-- Cachen ligger i Redis, så alla kopior delar den.
+- Cachen ligger i Redis, så alla kopior delar samma cache.
 - Notiserna går via Redis-adaptern (`@socket.io/redis-adapter`), så de når lyssnare på alla kopior.
 
-Stoppa `npm run dev` först. Bara ett program kan använda port 3000.
+Stoppa `npm run dev` först. Bara ett program åt gången kan använda port 3000.
 
 ---
 
 ## Säkerhet
 
-| Risk | Skydd |
-|------|-------|
-| SQL injection | alla SQL-frågor använder `$1`, `$2`, aldrig ihopsatt text |
-| Felaktig data | zod kontrollerar all body. Okända fält ger 400 (`strictObject`) |
-| Stulna lösenord | bara bcrypt-hash sparas. `password_hash` skickas aldrig i svaren |
-| Falsk token | `jwt.verify` med bara `HS256` |
-| Stulen token (XSS) | token i en `HttpOnly`-cookie, som JavaScript inte kan läsa |
-| CSRF | cookien har `SameSite=Strict` |
-| Fel person ändrar | rollkontroll (403) och ägarkontroll för bokningar (403) |
-| Läckta fel | felhanteraren visar aldrig SQL-fel eller stack trace |
-| Hemligheter | `.env` finns i `.gitignore` |
+| Risk | Så skyddar jag mot den |
+|------|------------------------|
+| SQL injection | Alla SQL-frågor använder `$1`, `$2`. Text från användaren sätts aldrig ihop med SQL. |
+| Fel data | zod kontrollerar all body. Okända fält ger 400 (`strictObject`), så ingen kan skicka `role: "Admin"`. |
+| Stulna lösenord | Bara bcrypt-hashen sparas. `password_hash` skickas aldrig i svaren. |
+| Gissa användarnamn | Inloggningen ger samma text och tar lika lång tid, oavsett om namnet finns. Om namnet inte finns kör jag bcrypt mot en låtsas-hash. |
+| Falsk token | `jwt.verify` godkänner bara `HS256`. |
+| Borttagen användare | Token kan inte återkallas, så `authMiddleware` kollar i databasen att användaren finns kvar. Annars 401. |
+| Stulen token (XSS) | Token ligger i en `HttpOnly`-cookie som JavaScript inte kan läsa. |
+| CSRF | Cookien har `SameSite=Strict`. |
+| Fel person ändrar | Rollkontroll (403) och ägarkontroll för bokningar (403). |
+| Admin låser ute sig själv | Admin kan inte ta bort sitt eget konto (403). |
+| Läckta fel | Felhanteraren visar aldrig SQL-fel eller stack trace. |
+| Hemligheter | `.env` står i `.gitignore`. |
 | HTTP-headers | `helmet` |
 | Stora förfrågningar | `express.json({ limit: '100kb' })` |
-| Loggar | loggar metod och adress, aldrig body, lösenord eller token |
+| Loggar | Jag loggar metod och adress, aldrig body, lösenord eller token. |
 | Databas och Redis | lyssnar bara på `127.0.0.1` |
 
 ---
@@ -318,7 +325,7 @@ npm test
 | Var | Vad |
 |-----|-----|
 | `tests/*.test.ts` | vitest-tester för zod-reglerna (rum, bokningar, användare) |
-| Postman-samlingen | alla adresser, rätt och fel fall (200, 201, 204, 400, 401, 403, 404, 409) |
+| Postman-samlingen | 30 tester, ett per regel: rätt och fel fall (200, 201, 204, 400, 401, 403, 404, 409) |
 | `tests/notification-listener.ts` | testverktyg som skriver ut socket.io-notiser |
 
 ---
@@ -340,7 +347,7 @@ HotellSkar-api/
 │   │
 │   ├── routes/               adresserna och vilka kontroller som körs
 │   │   ├── all-routes.ts
-│   │   ├── auth-routes.ts        /register, /login
+│   │   ├── auth-routes.ts        /register, /login, /me, /logout
 │   │   ├── room-routes.ts        /rooms
 │   │   ├── booking-routes.ts     /bookings
 │   │   └── user-routes.ts        /users
@@ -379,6 +386,8 @@ HotellSkar-api/
 ```
 
 ### Så går en förfrågan genom projektet
+
+Tänk på det som en kö med vakter. Varje vakt kontrollerar en sak innan förfrågan får gå vidare.
 
 ```
 Postman
