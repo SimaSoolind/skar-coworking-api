@@ -20,8 +20,15 @@ export const createRoom = async (req: Request, res: Response) => {
   const name = req.body.name;
   const capacity = req.body.capacity;
   const type = req.body.type;
+  const existingRooms = await pool.query(
+    'SELECT id FROM rooms WHERE name = $1',
+    [name]
+  );
+  if (existingRooms.rows.length > 0) {
+    throw httpError(409, 'Det finns redan ett rum med det namnet');
+  }
   const rooms = await pool.query(
-    'INSERT INTO rooms( name, capacity, type) VALUES ($1, $2, $3) RETURNING id, name, capacity,type',
+    'INSERT INTO rooms (name, capacity, type) VALUES ($1, $2, $3) RETURNING id, name, capacity, type',
     [name, capacity, type]
   );
   const room: Room = rooms.rows[0];
@@ -36,6 +43,13 @@ export const updateRoom = async (req: Request, res: Response) => {
   const name = req.body.name;
   const capacity = req.body.capacity;
   const type = req.body.type;
+  const existingRooms = await pool.query(
+    'SELECT id FROM rooms WHERE name = $1 AND id <> $2',
+    [name, roomId]
+  );
+  if (existingRooms.rows.length > 0) {
+    throw httpError(409, 'Det finns redan ett rum med det namnet');
+  }
   const rooms = await pool.query(
     'UPDATE rooms SET name = $1, capacity = $2, type = $3 WHERE id = $4 RETURNING id, name, capacity, type',
     [name, capacity, type, roomId]
