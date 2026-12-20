@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { logger } from '../config/logger.js';
 
 export const errorHandler = (
-  error: Error & { status?: number; type?: string },
+  error: Error & { status?: number; type?: string; expose?: boolean },
   req: Request,
   res: Response,
   next: NextFunction
@@ -13,7 +13,7 @@ export const errorHandler = (
   if (error.type === 'entity.parse.failed') {
     message = 'Ogiltig JSON';
   }
-  if (status === 500) {
+  if (status === 500 || error.expose === false) {
     message = 'Något gick fel';
   }
   logger.error(status + ' ' + message);

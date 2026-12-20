@@ -6,7 +6,7 @@ const baseUrl = 'http://localhost:3000';
 const username = process.argv[2];
 const password = process.argv[3];
 
-const loginResponse = await fetch(baseUrl + '/login', {
+const loginResponse = await fetch(baseUrl + '/api/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ username: username, password: password }),

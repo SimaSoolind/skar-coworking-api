@@ -5,12 +5,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  // Allt som börjar med /api skickas till backend på port 3000, utan /api
+  // Allt som börjar med /api skickas till backend på port 3000
   server: {
     proxy: {
       '/api': {
         target: 'http://localhost:3000',
-        rewrite: (path) => path.replace(/^\/api/, ''),
       },
       // Notiserna (socket.io) går till samma backend. ws: true släpper igenom websocket
       '/socket.io': {
