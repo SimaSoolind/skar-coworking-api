@@ -1,0 +1,134 @@
+# Kör backendens tester, typkoll och paketkoll på GitHub
+name: Tests
+
+# Startar vid varje push, på alla grenar
+on:
+  push:
+    branches:
+      - "**"
+
+# Jobbet får bara läsa koden, inte ändra något (minsta behörighet, SAL F3)
+permissions:
+  contents: read
+
+jobs:
+  # Backend: API:t i src/
+  backend:
+    runs-on: ubuntu-latest
+    # Stoppar jobbet om något hänger, i stället för att vänta i 6 timmar
+    timeout-minutes: 10
+
+    # Tillfälliga databaser som bara finns medan jobbet kör
+    services:
+      # authMiddleware frågar databasen om användaren finns
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: hotell_solsidan
+          # trust = inget lösenord behövs, så ingen hemlighet står i filen
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        # Testerna startar först när databasen svarar
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+      # Redis behövs, appen kopplar upp vid start
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        # Testerna startar först när Redis svarar
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    # Adressen till databasen ovan, utan lösenord
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/hotell_solsidan
+
+    steps:
+      # Hämtar koden från arkivet, utan att spara GitHubs nyckel på datorn
+      - name: Get code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Installerar Node.js 24 och sparar npm-paketen till nästa gång
+      - name: Install Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # Installerar exakt de paket som står i package-lock.json
+      - name: Install packages
+        run: npm ci
+
+      # Skapar tabellerna och testdatan, samma filer som npm run db:schema och db:seed
+      - name: Create database
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f db/seed.sql
+
+      # Kör vitest-testerna
+      - name: Run tests
+        run: npm test
+
+      # Kontrollerar typerna med TypeScript
+      - name: Check types
+        run: npm run typecheck
+
+      # Letar efter paket med kända säkerhetshål (SCA). Ett allvarligt fynd stoppar bygget
+      - name: Check packages
+        run: npm run audit
+
+  # Frontend testas i ett eget jobb, samtidigt som backend
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Alla kommandon körs i mappen frontend/
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      # Hämtar koden från arkivet, utan att spara GitHubs nyckel på datorn
+      - name: Get code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Installerar Node.js 24 och sparar frontendens npm-paket till nästa gång
+      - name: Install Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # Installerar exakt de paket som står i frontend/package-lock.json
+      - name: Install packages
+        run: npm ci
+
+      # Letar fel i koden med ESLint
+      - name: Check code
+        run: npm run lint
+
+      # Kör vitest-testerna i låtsas-webbläsaren
+      - name: Run tests
+        run: npm test
+
+      # Kontrollerar typerna och bygger sidan, som vid deploy
+      - name: Build
+        run: npm run build
+
+      # Letar efter paket med kända säkerhetshål (SCA:kontroll av paket från andra). Ett allvarligt fynd stoppar bygget
+      - name: Check packages
+        run: npm audit --audit-level=high
