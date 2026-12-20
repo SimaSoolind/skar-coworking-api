@@ -8,6 +8,7 @@ dist
 .agents
 .claude
 .windsurf
+.vscode
 skills-lock.json
 
 # Finns kvar på min dator, men skickas inte till GitHub.
