@@ -1,0 +1,568 @@
+/* BOKNINGSFLÖDET (Figma 5.1–5.4, mobilskärmarna 33:2477–33:3067): mobil först, surfplatta från 768 px, dator från 1024 px.
+   Kortramen, liten grå text, liten fet rubrik och rutorna finns i global.css (.surface-card, .small-text, .small-title, .notice) */
+
+.booking-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+/* Steg 1, 3 och 4 är smalare än sidan (Figma: 760 px) */
+.booking-narrow {
+  width: 100%;
+  max-width: 47.5rem;
+}
+
+/* Rubriken i varje steg. Får fokus vid stegbyte, men visar ingen ram för musanvändare */
+.booking-card__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.booking-card__title:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Kortet runt steg 1 och kvittot */
+.booking-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-6);
+  padding: var(--space-5);
+}
+
+/* Mobil: 20 px mellan delarna i steg 2 och 3 */
+.booking-rooms,
+.booking-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* ---------- Stegindikatorn. Mobil: text + tre staplar */
+.booking-steps__progress {
+  margin-bottom: var(--space-2);
+}
+
+.booking-steps__list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.booking-step {
+  flex: 1;
+  height: 0.375rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.booking-step[data-status='done'] {
+  background: var(--color-success);
+}
+
+.booking-step[data-status='current'] {
+  background: var(--color-accent);
+}
+
+/* Mobil: cirkeln och namnet läses av skärmläsare men syns inte (texten ovanför visar steget) */
+.booking-step__circle,
+.booking-step__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Steg 1: fälten. Mobil: datum på egen rad, 12 px mellan Från och Till */
+.booking-time-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: var(--space-4);
+  column-gap: var(--space-3);
+}
+
+.booking-time-fields__date {
+  grid-column: 1 / -1;
+}
+
+.booking-field {
+  max-width: none;
+  align-content: start;
+}
+
+.booking-field__control {
+  position: relative;
+}
+
+/* Egen pil och kalender från Figma i stället för webbläsarens */
+.booking-field__input {
+  appearance: none;
+  padding-right: var(--space-10);
+  cursor: pointer;
+}
+
+.booking-field__icon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Webbläsarens kalenderknapp är osynlig men täcker hela fältet, så ett klick var som helst öppnar kalendern */
+.booking-field__input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- Steg 1: tidslinjen */
+.booking-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-timeline__hours {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+/* En timme: 64 px hög, bock när vald, klocka och streckad kant när den har passerat */
+.hour-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--control-height);
+  height: 4rem;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.hour-button:hover {
+  background: var(--color-surface-raised);
+}
+
+.hour-button[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.hour-button[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  background: var(--color-surface-raised);
+  border: var(--border-width) dashed var(--color-border);
+  cursor: not-allowed;
+}
+
+/* Mobil: knappen "Visa rum" över hela kortets bredd */
+.booking-submit {
+  width: 100%;
+}
+
+/* ---------- Steg 2: valet, filtret och rummen */
+.booking-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.booking-choice__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-choice__label {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-text-muted);
+}
+
+/* Mobil: "Ändra", dator: "Ändra dag och tid" */
+.booking-choice__long {
+  display: none;
+}
+
+.booking-rooms__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Mobil: 12 px mellan rummen */
+.booking-rooms__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Mobil: liten bild till vänster, text till höger, Välj under över hela bredden */
+.booking-room {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  align-items: start;
+  row-gap: var(--space-4);
+  column-gap: var(--space-3);
+  padding: var(--space-4);
+  overflow: hidden;
+}
+
+.booking-room__image {
+  display: block;
+  width: 6rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.booking-room__content {
+  display: contents;
+}
+
+.booking-room__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.booking-room__name {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.booking-room__button {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+/* Gråa kort medan rummen laddas: tre på mobil, ett litet märke under texten */
+.booking-rooms__list[aria-busy='true'] > :nth-child(4) {
+  display: none;
+}
+
+.booking-skeleton--short {
+  width: 40%;
+}
+
+.booking-skeleton--badge {
+  width: 5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+}
+
+.booking-room__content > .skeleton-button {
+  grid-column: 1 / -1;
+}
+
+/* Tomt läge: streckad ruta, texten till vänster (Figma) */
+.booking-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  color: var(--color-text-muted);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.booking-empty p {
+  margin: 0;
+}
+
+.booking-empty__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+/* ---------- Steg 3: sammanfattningen och knapparna */
+.booking-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.booking-summary__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.booking-summary__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.booking-summary__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+/* Knapparna under varandra på mobil, bredvid varandra från 768 px */
+.booking-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Bekräfta medan den skickar: låst (disabled) men med samma färg och snurra som Figmas laddläge */
+.booking-confirm:disabled {
+  --_bg: var(--color-accent);
+  --_fg: var(--color-on-accent);
+  cursor: progress;
+}
+
+/* ---------- Steg 4: kvittot */
+.booking-done__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--color-success-subtle);
+  border: var(--border-width) solid var(--color-success);
+  border-radius: var(--radius-pill);
+}
+
+.booking-done__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Kvittots rad bryts på mobil: lite radavstånd */
+.booking-done__receipt {
+  line-height: var(--leading-snug);
+}
+
+/* ---------- Surfplatta och dator */
+@media (min-width: 768px) {
+  .booking-card {
+    padding: var(--space-8);
+  }
+
+  .booking-time-fields {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--space-4);
+  }
+
+  .booking-time-fields__date {
+    grid-column: auto;
+  }
+
+  .booking-timeline__hours {
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-1);
+  }
+
+  .booking-submit {
+    align-self: flex-start;
+    width: auto;
+  }
+
+  .booking-choice__short {
+    display: none;
+  }
+
+  .booking-choice__long {
+    display: inline;
+  }
+
+  .booking-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .booking-summary {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .booking-summary__image {
+    width: 15rem;
+    height: 10rem;
+    aspect-ratio: auto;
+    flex: none;
+  }
+
+  /* Dator: cirklar med siffra eller bock, och linjer mellan stegen */
+  .booking-steps__progress {
+    display: none;
+  }
+
+  .booking-steps__list {
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .booking-step {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    height: auto;
+    background: transparent;
+  }
+
+  .booking-step[data-status='done'],
+  .booking-step[data-status='current'] {
+    background: transparent;
+  }
+
+  .booking-step + .booking-step::before {
+    content: '';
+    width: 3rem;
+    height: 2px;
+    margin-right: var(--space-1);
+    background: var(--color-border);
+  }
+
+  .booking-step[data-status='done'] + .booking-step::before {
+    background: var(--color-success);
+  }
+
+  .booking-step__circle,
+  .booking-step__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .booking-step__circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--color-text-muted);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+  }
+
+  .booking-step[data-status='current'] .booking-step__circle {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .booking-step[data-status='done'] .booking-step__circle {
+    background: var(--color-success-subtle);
+    border-color: var(--color-success);
+  }
+
+  .booking-step__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--color-text-muted);
+  }
+
+  .booking-step[data-status='done'] .booking-step__label {
+    color: var(--color-text);
+  }
+
+  /* Aktuellt steg: fylld cirkel och understruket namn, inte bara färg (Figma: Steg) */
+  .booking-step[data-status='current'] .booking-step__label {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+@media (min-width: 1024px) {
+  .booking-page {
+    gap: var(--space-8);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-16);
+  }
+
+  .booking-rooms,
+  .booking-step-content {
+    gap: var(--space-6);
+  }
+
+  /* Dator: fyra kort i rad, bilden överst */
+  .booking-rooms__list {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-4);
+  }
+
+  .booking-rooms__list[aria-busy='true'] > :nth-child(4) {
+    display: flex;
+  }
+
+  .booking-skeleton--badge {
+    display: none;
+  }
+
+  .booking-room {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+  }
+
+  .booking-room__image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 276 / 184;
+    border-radius: 0;
+  }
+
+  .booking-room__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+}

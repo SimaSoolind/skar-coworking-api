@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ikon/varning" clip-path="url(#clip0_0_44)">
+<path id="Vector" d="M8 1.75L15 14.25H1L8 1.75Z" stroke-width="1.75" stroke-linejoin="round" stroke="#FF8A4C"/>
+<path id="Vector_2" d="M8 6.25V9.75" stroke-width="2" stroke-linecap="round" stroke="#FF8A4C"/>
+<path id="Vector_3" d="M8 12.2V12.3" stroke-width="2.2" stroke-linecap="round" stroke="#FF8A4C"/>
+</g>
+<defs>
+<clipPath id="clip0_0_44">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

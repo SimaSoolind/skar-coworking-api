@@ -1,0 +1,356 @@
+/* SIDHUVUD, MOBILMENY, SIDFOT OCH DELAR SOM FINNS PÅ FLERA SIDOR. Mobil först */
+
+/* "Hoppa till innehållet": gömd tills den får fokus med Tab */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: calc(-1 * var(--space-16));
+  z-index: var(--z-toast);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* Logotypen: stjärna, SKÄR och coworking. 44 px hög tryckyta */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.logo__name {
+  font-size: 1.125rem;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.logo__word {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* En länk i menyn eller sidfoten. Aktuell sida får accentfärg */
+.nav-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding-inline: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  text-decoration: underline;
+}
+
+.nav-link[aria-current='page'] {
+  color: var(--color-accent-text);
+}
+
+/* Rund knapp eller länk med bara en ikon, 44 × 44 px */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--color-surface-raised);
+}
+
+/* Döljs på mobil, syns från platta och uppåt */
+@media (max-width: 767px) {
+  .hide-on-mobile {
+    display: none;
+  }
+}
+
+/* ---------- Sidhuvudet */
+.site-header {
+  position: relative;
+  z-index: var(--z-dropdown);
+  background: var(--color-bg);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 4rem;
+}
+
+/* På startsidan ligger sidhuvudet ovanpå bilden */
+body:has(.hero) .site-header {
+  position: absolute;
+  inset: 0 0 auto 0;
+  background: transparent;
+  border-bottom: 0;
+}
+
+.site-menu__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-menu__links li {
+  max-width: none;
+}
+
+/* Mobil: menyn är stängd tills man trycker på Meny */
+@media (max-width: 1023px) {
+  .site-menu {
+    display: none;
+  }
+
+  .site-menu[data-open='true'] {
+    position: fixed;
+    inset: 4rem 0 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6) var(--gutter);
+    overflow-y: auto;
+    background: var(--color-bg);
+  }
+
+  .site-menu .nav-link,
+  .site-menu .site-menu__login {
+    justify-content: flex-start;
+    min-height: 3.5rem;
+    padding-inline: var(--space-3);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    border: 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .site-menu__actions {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-menu__user {
+    padding: var(--space-3);
+  }
+
+  .site-menu__book {
+    margin-top: var(--space-6);
+    min-height: var(--control-height-lg);
+    font-size: var(--text-base);
+  }
+}
+
+/* Dator: länkarna i mitten, knapparna till höger, ingen menyknapp */
+@media (min-width: 1024px) {
+  .site-header__inner {
+    min-height: 4.5rem;
+  }
+
+  body:has(.hero) .site-header__inner {
+    min-height: 5.5rem;
+  }
+
+  .site-header__toggle {
+    display: none;
+  }
+
+  .site-menu {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-menu__links {
+    display: flex;
+    gap: var(--space-2);
+    margin-inline: auto;
+  }
+
+  .site-menu__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .site-menu__login {
+    background: var(--color-surface);
+  }
+}
+
+/* ---------- Sidfoten */
+.site-footer {
+  padding-block: var(--space-8);
+  background: var(--color-bg);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.site-footer__row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__icons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.site-footer__copy {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  max-width: none;
+}
+
+@media (min-width: 1024px) {
+  .site-footer__row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .site-footer__links {
+    flex-direction: row;
+  }
+
+  .site-footer__copy {
+    margin-top: var(--space-6);
+  }
+}
+
+/* ---------- Rumskort och grupper av rum (startsidan och sidan Rum) */
+.room-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.room-group__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.room-group__count {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* Så många kort i bredd som får plats, minst 16rem breda */
+.room-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-card-item {
+  max-width: none;
+}
+
+.room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.room-card__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.room-card__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.room-card__name {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.room-card__text,
+.room-card__capacity {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.room-card__capacity,
+.room-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.room-card__link {
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--color-accent-text);
+}
+
+/* Ingen lyft vid minskad rörelse */
+@media (prefers-reduced-motion: reduce) {
+  .card--link:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Sidhuvudet: felet när utloggningen misslyckas */
+.site-header__error:empty {
+  display: none;
+}
+
+.site-header__error .alert {
+  margin-block: var(--space-2);
+}

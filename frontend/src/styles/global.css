@@ -1,0 +1,232 @@
+/* SKÄRS EGNA KLASSER. Färger och storlekar kommer från tokens.css */
+
+/* En grå knapp i ett laddande kort (rummen och Mina bokningar) */
+.skeleton-button {
+  display: block;
+  height: var(--control-height);
+  border-radius: var(--radius-pill);
+}
+
+/* Smal sida för formulär, så att raderna inte blir för långa */
+.narrow {
+  max-width: 28rem;
+}
+
+/* Fälten i ett formulär under varandra */
+.form-stack {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+/* Knappar bredvid varandra */
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Formulär och lista: formuläret överst på mobil, bredvid listan på dator */
+.form-and-list {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .form-and-list {
+    grid-template-columns: 24rem 1fr;
+  }
+}
+
+.section {
+  padding-block: var(--space-12);
+}
+
+/* Rutnät: en kolumn på mobil, fler på större skärm */
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+  list-style: none;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .grid--3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Rubriken överst på en sida och texten under (sidan Rum och Boka ett rum) */
+.page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.page-heading h1 {
+  margin: 0;
+}
+
+.page-heading__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Kortramen: ljus yta, tunn kant och rundade hörn */
+.surface-card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* Liten grå text, till exempel hjälptexter och antal rum */
+.small-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Liten fet rubrik, till exempel "Eller välj i tidslinjen" */
+.small-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
+/* Rutan för info, fel och lyckat: ikon till vänster, rubrik och text till höger. Bara färgen skiljer */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid;
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+}
+
+.notice img {
+  flex: none;
+}
+
+.notice__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.notice__text p {
+  margin: 0;
+}
+
+.notice__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+/* Knappen Stäng notisen längst till höger */
+.notice__close {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.notice--info {
+  background: var(--color-accent-subtle);
+  border-color: var(--color-accent);
+}
+
+.notice--error {
+  background: var(--color-danger-subtle);
+  border-color: var(--color-danger);
+}
+
+.notice--success {
+  background: var(--color-success-subtle);
+  border-color: var(--color-success);
+}
+
+/* ---------- Tom lista (Figma 7.5, 7.6 och 8.3): streckad ruta, texten i mitten. Mina bokningar och admin */
+.empty-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+/* Figma 8.3 (admin) har 40/32 px även på mobil */
+.empty-list--roomy {
+  padding: var(--space-10) var(--space-8);
+}
+
+.empty-list__text {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+/* ---------- Försök igen efter ett fel: över hela bredden på mobil (Figma 7.7) */
+.retry-button {
+  width: 100%;
+}
+
+/* ---------- Dialogen "Är du säker?" (Figma: Bekräftelsedialog). Mobil: knapparna under varandra */
+.confirm-dialog {
+  width: calc(100% - 2 * var(--space-4));
+  max-width: 30rem;
+  padding: var(--space-6);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.confirm-dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.confirm-dialog__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: var(--leading-snug);
+}
+
+.confirm-dialog__text {
+  margin: var(--space-4) 0;
+  color: var(--color-text-muted);
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Från 768 px: rutan centrerad, knappen lika bred som texten, dialogens knappar bredvid varandra */
+@media (min-width: 768px) {
+  .empty-list {
+    align-items: center;
+    padding: var(--space-10) var(--space-8);
+  }
+
+  .retry-button {
+    width: auto;
+    align-self: flex-start;
+  }
+
+  .confirm-dialog__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

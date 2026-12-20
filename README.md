@@ -8,6 +8,8 @@ Admin bestämmer över rummen och användarna. När en bokning ändras kommer en
 
 **Publik adress:** _fylls i efter deploy_
 
+**Frontend:** React-gränssnittet ligger i [`frontend/`](frontend/README.md). Läs mer i [Frontend](#frontend).
+
 ---
 
 ## Innehåll
@@ -20,7 +22,8 @@ Admin bestämmer över rummen och användarna. När en bokning ändras kommer en
 6. [Lastbalansering](#lastbalansering)
 7. [Säkerhet](#säkerhet)
 8. [Tester](#tester)
-9. [Karta över projektet](#karta-över-projektet)
+9. [Frontend](#frontend)
+10. [Karta över projektet](#karta-över-projektet)
 
 ---
 
@@ -134,12 +137,12 @@ Alla testkonton har lösenordet `Hemligt123`. Det är bara testdata.
 ### Så skickas token
 
 När man loggar in lägger servern token i en cookie. Cookien är `HttpOnly`, så JavaScript kan inte läsa den.
-Token kan skickas på två sätt:
+Svaret på `POST /login` innehåller ingen token, bara `id`, `username` och `role`.
 
 | Klient | Hur token skickas |
 |--------|-------------------|
 | Webbläsare (frontend) | i cookien `token` (`HttpOnly`, `SameSite=Strict`, `Secure` i production). Webbläsaren skickar den själv. |
-| Postman och andra API-klienter | i headern: `Authorization: Bearer <token>` |
+| Postman | Testerna läser token ur `Set-Cookie` efter `POST /login` och skickar den i headern `Authorization: Bearer <token>`. |
 
 `authMiddleware` läser headern först. Finns ingen header läser den cookien.
 
@@ -327,6 +330,22 @@ npm test
 | `tests/*.test.ts` | vitest-tester för zod-reglerna (rum, bokningar, användare) |
 | Postman-samlingen | 30 tester, ett per regel: rätt och fel fall (200, 201, 204, 400, 401, 403, 404, 409) |
 | `tests/notification-listener.ts` | testverktyg som skriver ut socket.io-notiser |
+
+---
+
+## Frontend
+
+Ett React-gränssnitt (React 19 · TypeScript · Vite) som använder API:t.
+Inloggningen ligger i en httpOnly-cookie, så frontend rör aldrig token.
+
+| Steg | Kommando |
+|------|----------|
+| 1. Starta backend | `npm run dev` (i projektmappen, port 3000) |
+| 2. Installera | `cd frontend` och sedan `npm install` |
+| 3. Starta | `npm run dev` och öppna http://localhost:5173 |
+| Tester | `npm test` (296 tester med vitest) |
+
+Mappar, sidor och säkerhet: [frontend/README.md](frontend/README.md)
 
 ---
 

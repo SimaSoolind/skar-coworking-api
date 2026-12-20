@@ -1,0 +1,222 @@
+/* MINA BOKNINGAR (Figma 7.1–7.9, mobil 38:3098–38:3470): mobil först, rad-kort från 768 px, dator från 1024 px.
+   Kortramen, liten grå text och rutorna finns i global.css (.surface-card, .small-text, .notice) */
+
+.my-bookings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+/* Utloggad: texten och knappen Logga in */
+.my-bookings-login {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.my-bookings-login p {
+  margin: 0;
+}
+
+/* Ytan för notisen finns alltid, så att skärmläsaren hör när notisen kommer. Tom = tar ingen plats */
+.my-bookings-live:empty {
+  display: none;
+}
+
+/* ---------- Flikarna (Figma: Flik). Mobil: lika breda. Vald: 3 px accentkant och ljus text */
+.booking-tabs {
+  display: flex;
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.booking-tab {
+  flex: 1;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.booking-tab[aria-selected='true'] {
+  border-bottom: 3px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+/* ---------- Panelen och listan */
+.my-bookings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.my-bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Bokningskortet. Mobil: bild och text överst, knapparna under, lika breda */
+.my-booking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* Pågår nu: 2 px accentkant (inte bara färg – märket har ikon och text) */
+.my-booking[data-ongoing='true'] {
+  border: 2px solid var(--color-accent);
+}
+
+/* Tidigare bokningar har ingen fylld yta (Figma 7.2) */
+.my-booking[data-past='true'] {
+  background: transparent;
+}
+
+.my-booking__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.my-booking__image {
+  display: block;
+  flex: none;
+  width: 6rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.my-booking__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.my-booking__info p {
+  margin: 0;
+}
+
+.my-booking__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-subtle);
+  color: var(--color-accent-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.my-booking__room {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+}
+
+.my-booking__time {
+  font-size: var(--text-base);
+}
+
+.my-booking__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.my-booking__actions > * {
+  flex: 1;
+}
+
+/* ---------- Laddar: grå streck i kortets form (Figma 7.9). Mobil: en bred knappform */
+.my-booking-skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.my-booking-skeleton--title {
+  width: 7.5rem;
+  height: 1.25rem;
+}
+
+.my-booking-skeleton--time {
+  width: 11.25rem;
+  max-width: 100%;
+  height: 1rem;
+}
+
+.my-booking-skeleton--detail {
+  width: 9.375rem;
+  max-width: 100%;
+  height: 0.875rem;
+}
+
+.my-booking-skeleton--second {
+  display: none;
+}
+
+/* ---------- Från 768 px: kortet blir en rad, flikarna lika breda som texten */
+@media (min-width: 768px) {
+  .booking-tab {
+    flex: none;
+  }
+
+  .my-booking {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .my-booking__top {
+    flex: 1;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .my-booking__image {
+    width: 7.5rem;
+    height: 5rem;
+  }
+
+  .my-booking__actions > * {
+    flex: none;
+  }
+
+  .my-booking__actions > .skeleton-button {
+    width: 7.5rem;
+  }
+
+  .my-booking-skeleton--second {
+    display: block;
+    width: 6.875rem;
+  }
+}
+
+/* ---------- Dator: större avstånd (Figma: 40 px överst, 64 px under, 24 px mellan delarna) */
+@media (min-width: 1024px) {
+  .my-bookings-page {
+    gap: var(--space-6);
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-16);
+  }
+}

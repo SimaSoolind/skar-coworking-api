@@ -1,0 +1,214 @@
+/* LOGGA IN OCH SKAPA KONTO (Figma 27:1231–28:1924). Mobil först, kort från 768 px */
+
+/* ---------- Sidan och kortet */
+.account-page {
+  padding: var(--space-6) var(--gutter) var(--space-12);
+}
+
+.account-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .account-page {
+    padding-block: var(--space-16);
+  }
+
+  .account-card {
+    padding: var(--space-10);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* ---------- Rubriken: Anton 36 px och ingress 17 px */
+.account-heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.account-heading h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: var(--weight-regular);
+  line-height: 1.1;
+}
+
+.account-heading__lead {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Formuläret */
+.account-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.account-field {
+  max-width: none;
+}
+
+.account-field .input {
+  min-height: 3rem;
+}
+
+/* Etiketten till vänster, "Visa lösenord" till höger */
+.account-field__label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.account-field__error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-danger);
+}
+
+.account-field__error img {
+  flex: none;
+}
+
+/* Knappar och länkar över hela kortets bredd, 48 px höga */
+.account-wide {
+  width: 100%;
+  min-height: 3rem;
+}
+
+/* Laddar: snurra + "Loggar in…" syns båda (Figma), i stället för bara snurran */
+.account-submit[aria-busy='true'] > * {
+  visibility: visible;
+}
+
+/* Figmas snurra (spinner.svg) roterar */
+.account-submit__spinner {
+  flex: none;
+  animation: spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-submit__spinner {
+    animation-duration: 2s;
+  }
+}
+
+.account-submit[aria-busy='true']::after {
+  content: none;
+}
+
+/* ---------- Raden längst ner */
+.account-switch {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+.account-switch a {
+  font-weight: var(--weight-bold);
+  color: var(--color-accent-text);
+}
+
+/* ---------- Felsammanfattningen */
+.error-summary {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.error-summary__title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+}
+
+.error-summary__title img {
+  flex: none;
+}
+
+.error-summary__list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 0 var(--space-8);
+  list-style: none;
+}
+
+.error-summary__list a {
+  color: var(--color-text);
+}
+
+.error-summary__detail {
+  margin: 0;
+  padding-left: var(--space-8);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Styrkemätaren: tre streck, färgen efter styrkan */
+.strength-meter {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.strength-meter__bar {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.strength-meter__bar span {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.strength-meter[data-strength='weak'] .strength-meter__bar span:nth-child(1) {
+  background: var(--color-danger);
+}
+
+.strength-meter[data-strength='okay'] .strength-meter__bar span:nth-child(-n + 2) {
+  background: var(--color-accent);
+}
+
+.strength-meter[data-strength='strong'] .strength-meter__bar span {
+  background: var(--color-success);
+}
+
+.strength-meter__text {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.strength-meter[data-strength='weak'] .strength-meter__text {
+  color: var(--color-danger);
+}
+
+.strength-meter[data-strength='okay'] .strength-meter__text {
+  color: var(--color-text);
+}
+
+.strength-meter[data-strength='strong'] .strength-meter__text {
+  color: var(--color-success);
+}

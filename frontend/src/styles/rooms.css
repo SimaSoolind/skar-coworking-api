@@ -1,0 +1,141 @@
+/* SIDAN RUM: filter och rumskort. Mobil först, dator från 1024 px */
+
+.rooms-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-12);
+}
+
+.rooms-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* ---------- Filtret */
+.room-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.room-filter__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.room-filter__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.room-filter__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+}
+
+.room-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Ett val: rund knapp, vald knapp har bock och 2 px accentkant */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  color: var(--color-text);
+  background: transparent;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  background: var(--color-surface-raised);
+}
+
+.filter-chip[aria-pressed='true'] {
+  padding-inline: calc(var(--space-4) - 1px);
+  background: var(--color-accent-subtle);
+  border: 2px solid var(--color-accent);
+}
+
+/* Mobil: rubriken Filtrera läses bara av skärmläsare, antal personer döljs bakom en knapp */
+@media (max-width: 1023px) {
+  .room-filter__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .room-filter__more {
+    width: 100%;
+  }
+
+  .room-filter__people {
+    display: none;
+  }
+
+  .room-filter__people[data-open='true'] {
+    display: block;
+  }
+}
+
+/* ---------- Resultatet */
+.room-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.room-results__count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.room-results .room-group {
+  gap: var(--space-3);
+}
+
+.room-results .room-group__title {
+  font-size: var(--text-lg);
+}
+
+/* Dator: filtret till vänster, rummen till höger */
+@media (min-width: 1024px) {
+  .rooms-page {
+    padding-top: var(--space-10);
+    padding-bottom: var(--space-16);
+  }
+
+  .rooms-layout {
+    display: grid;
+    grid-template-columns: 17rem 1fr;
+    align-items: start;
+  }
+
+  .room-filter__more {
+    display: none;
+  }
+}

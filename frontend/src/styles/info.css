@@ -1,0 +1,199 @@
+/* Informationssidorna: Om projektet, Integritet och Tillgänglighet */
+
+/* Smal spalt i mitten: 328 px på mobil, 720 px på dator */
+.info-page {
+  padding: var(--space-8) var(--gutter) var(--space-12);
+}
+
+.info-article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-width: 45rem;
+  margin-inline: auto;
+}
+
+.info-article__heading {
+  gap: var(--space-3);
+}
+
+.info-article h1 {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.info-article__lead {
+  font-size: var(--text-lg);
+  max-width: none;
+}
+
+/* En del med rubrik */
+.info-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.info-section__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.info-section__text {
+  margin: 0;
+}
+
+.info-section__muted {
+  color: var(--color-text-muted);
+}
+
+/* Listan med rosa punkter */
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: none;
+}
+
+.info-list__item img {
+  flex: none;
+}
+
+.info-list__text {
+  margin: 0;
+}
+
+/* En grupp i Node-delen: en liten rubrik och punkterna under */
+.info-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.info-group__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* Säkerhetslagren: en ruta per lager med rosa kant till vänster */
+.layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layer-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: none;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-md);
+}
+
+.layer-list__text {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Arkitekturbilden: rutorna under varandra på mobil, bredvid varandra på dator.
+   Pilen är bara utseende och ritas i mellanrummet före ruta 2 och 3 */
+.architecture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+}
+
+.architecture__boxes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.architecture__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: none;
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.architecture__box + .architecture__box::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-12) + var(--space-3));
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  background: url('/icons/arrow-down-large.svg') no-repeat center;
+}
+
+.architecture__name {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+/* Knappen längst ner är lika bred som spalten på mobil */
+.info-page__button {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .info-page {
+    padding-top: var(--space-16);
+    padding-bottom: var(--space-24);
+  }
+
+  .info-article {
+    gap: var(--space-10);
+  }
+
+  .architecture__boxes {
+    flex-direction: row;
+  }
+
+  .architecture__box {
+    flex: 1;
+  }
+
+  .architecture__box + .architecture__box::before {
+    top: 50%;
+    left: calc(-1 * var(--space-12) + var(--space-3));
+    margin-top: -12px;
+    margin-left: 0;
+    background-image: url('/icons/arrow-right-large.svg');
+  }
+
+  .info-page__button {
+    width: auto;
+  }
+}
